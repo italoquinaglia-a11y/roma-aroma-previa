@@ -46,7 +46,7 @@
   // Parcela mínima oficial de R$ 125, até 6x sem juros
   function calcInstallments(total) {
     if (total < MIN_INSTALLMENT * 2) {
-      return { count: 1, value: total, text: `1x de ${fmtBRL(total)} no cartão` };
+      return { count: 1, value: total, text: `à vista no cartão` };
     }
     const count = Math.min(MAX_INSTALLMENTS, Math.floor(total / MIN_INSTALLMENT));
     const value = total / count;
