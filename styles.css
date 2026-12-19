@@ -90,13 +90,13 @@ a { color: inherit; text-decoration: none; }
   display: grid;
   place-items: center;
   pointer-events: none;
-  animation: splashOut 0.5s var(--ease) 0.42s forwards;
+  animation: splashOut 0.36s var(--ease) 0.28s forwards;
 }
 .intro-splash-inner {
   display: flex;
   align-items: center;
   gap: 14px;
-  animation: splashZoom 0.55s var(--ease) forwards;
+  animation: splashZoom 0.4s var(--ease) forwards;
 }
 .intro-splash img { width: 46px; height: 46px; border-radius: 50%; }
 .intro-splash span {
@@ -346,8 +346,8 @@ a { color: inherit; text-decoration: none; }
 
 .runway-track {
   display: flex;
-  align-items: flex-end;
-  gap: 28px;
+  align-items: stretch;
+  gap: 24px;
   width: max-content;
   animation: glideRunway 42s linear infinite;
 }
@@ -362,6 +362,9 @@ a { color: inherit; text-decoration: none; }
 .runway-item {
   width: 240px;
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   text-align: center;
   cursor: pointer;
   padding: 16px 14px 18px;
@@ -370,8 +373,8 @@ a { color: inherit; text-decoration: none; }
   position: relative;
 }
 .runway-item:hover {
-  transform: translateY(-10px);
-  background: rgba(255, 255, 255, 0.78);
+  transform: translateY(-8px);
+  background: rgba(255, 255, 255, 0.55);
 }
 
 .runway-item-tag {
@@ -390,17 +393,17 @@ a { color: inherit; text-decoration: none; }
 
 .runway-bottle-wrap {
   height: 220px;
+  width: 100%;
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 14px;
+  margin-bottom: 12px;
 }
 .runway-bottle-wrap img {
   max-height: 210px;
-  max-width: 190px;
+  max-width: 196px;
   object-fit: contain;
   mix-blend-mode: multiply;
-  filter: drop-shadow(0 18px 20px rgba(20, 14, 16, 0.14));
   transition: transform 0.35s var(--ease);
 }
 .runway-item:hover .runway-bottle-wrap img { transform: scale(1.07); }
@@ -414,11 +417,15 @@ a { color: inherit; text-decoration: none; }
 }
 .runway-name {
   font-family: var(--font-serif);
-  font-size: 24px;
+  font-size: 23px;
   font-weight: 600;
-  line-height: 1.1;
+  line-height: 1.12;
+  min-height: 2.25em;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   color: var(--ink);
-  margin: 3px 0 4px;
+  margin: 4px 0 4px;
 }
 .runway-price {
   font-size: 13px;
@@ -1517,10 +1524,13 @@ a { color: inherit; text-decoration: none; }
 @media (max-width: 560px) {
   .container { padding: 0 14px; }
   .site-header { padding: 0 12px; gap: 8px; }
-  .header-brand img { width: 30px; height: 30px; }
-  .header-brand-text { font-size: 17px; letter-spacing: 0.07em; }
+  .header-brand { gap: 8px; }
+  .header-brand img { width: 28px; height: 28px; }
+  .header-brand-text { font-size: 16px; letter-spacing: 0.06em; }
+  #openCompareTop { display: none; }
+  .header-right { gap: 6px; }
   .hdr-btn .hide-sm, .cart-trigger .hide-sm { display: none; }
-  .hdr-btn { padding: 0 8px; }
+  .hdr-btn { padding: 0 10px; font-size: 11.5px; }
   .cart-trigger { padding: 0 10px; gap: 5px; }
   .runway-top-meta { padding: 12px 14px 0; }
   .runway-live-pill { font-size: 11px; padding: 5px 10px; }

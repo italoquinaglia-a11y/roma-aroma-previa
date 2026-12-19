@@ -255,7 +255,7 @@
           </video>
           <div class="reel-top-row">
             <span class="reel-pill">${escapeHtml(r.tag)}</span>
-            <span class="reel-sound-badge" title="Toque para abrir com som">🔊</span>
+            <span class="reel-sound-badge" title="Toque para abrir com som"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></span>
           </div>
           <div class="reel-bottom">
             <h3 class="reel-title">${escapeHtml(r.title)}</h3>
@@ -592,7 +592,7 @@
                     </video>
                     <div class="chapter-reel-cap">
                       <span><strong>${escapeHtml(firstVid.title)}</strong></span>
-                      <span>🔊</span>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
                     </div>
                   </div>
                 ` : ""}
@@ -1211,10 +1211,14 @@
         menuBtn.textContent = isOpen ? "Fechar" : "Menu";
       });
       mobileDrawer.querySelectorAll("a").forEach((a) => {
-        a.addEventListener("click", () => {
+        a.addEventListener("click", (ev) => {
           mobileDrawer.classList.remove("open");
           mobileDrawer.setAttribute("aria-hidden", "true");
           menuBtn.textContent = "Menu";
+          if (a.dataset.openCompareDrawer === "true") {
+            ev.preventDefault();
+            openCompareModal();
+          }
         });
       });
     }
@@ -1278,6 +1282,11 @@
 
     // Garante autoplay em vídeos estáticos já no DOM (ex: portal Nicho na Home e Hero de nicho.html)
     observeAutoplayVideos(document);
+
+    // Remove o splash do DOM ao terminar o fade para nunca sobrepor nada
+    setTimeout(() => {
+      document.querySelector(".intro-splash")?.remove();
+    }, 750);
   }
 
   if (document.readyState === "loading") {
