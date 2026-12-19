@@ -392,16 +392,19 @@ a { color: inherit; text-decoration: none; }
 .runway-item-tag.nicho { background: var(--black); color: var(--gold); }
 
 .runway-bottle-wrap {
-  height: 220px;
+  height: 224px;
   width: 100%;
+  background: radial-gradient(circle at 50% 45%, #FAF7F2 0%, #EFE9DF 100%);
+  border-radius: 14px;
+  padding: 14px;
   display: flex;
   align-items: center;
   justify-content: center;
   margin-bottom: 12px;
 }
 .runway-bottle-wrap img {
-  max-height: 210px;
-  max-width: 196px;
+  max-height: 196px;
+  max-width: 190px;
   object-fit: contain;
   mix-blend-mode: multiply;
   transition: transform 0.35s var(--ease);
@@ -1025,15 +1028,16 @@ a { color: inherit; text-decoration: none; }
 .chapter-bottle-stage {
   background: radial-gradient(circle at 50% 45%, #FBF8F3 0%, #EDE5D7 100%);
   border-radius: 14px;
-  padding: 28px;
+  padding: 16px;
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 410px;
+  min-height: 430px;
   position: relative;
 }
 .chapter-bottle-stage img {
-  max-height: 330px;
+  width: 88%;
+  max-height: 380px;
   object-fit: contain;
   mix-blend-mode: multiply;
   transition: transform 0.45s var(--ease);

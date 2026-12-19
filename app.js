@@ -636,13 +636,13 @@
                 </div>
 
                 <div class="chapter-sample-pill">
-                  ✦ Amostra 2ml inclusa · Teste na pele antes de romper o lacre do frasco
+                  ✦ Amostra 2ml inclusa · Teste na pele antes de abrir; não combinou? Troca ou estorno em 7 dias com lacre intacto
                 </div>
 
                 <div class="chapter-price-bar">
                   <div>
                     <div class="chapter-price-pix">${brl(pixPrice(p.price))} <small>no Pix (-10%)</small></div>
-                    <div class="chapter-price-card">ou ${formatInstallmentText(p.price)} · Frete Grátis Segurado</div>
+                    <div class="chapter-price-card">No cartão: <strong style="color:#FAF7F2;">${brl(p.price)}</strong> em até ${formatInstallmentText(p.price)} · Frete Grátis Segurado</div>
                   </div>
                   <div class="chapter-actions">
                     <button class="btn btn-gold" type="button" data-add-cart="${p.id}">Adicionar à sacola</button>
