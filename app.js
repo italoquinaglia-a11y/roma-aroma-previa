@@ -1,7 +1,14 @@
 /* ==========================================================================
-   ROMA AROMA PERFUMARIA — DIGITAL FLAGSHIP v3 ENGINE
-   Unificado para index.html (Home + Passarela + Reels + Catálogo + Quiz) e
-   nicho.html (Experiência Imersiva Atelier Nicho em 4 capítulos de estúdio).
+   ROMA AROMA PERFUMARIA — DIGITAL FLAGSHIP v3.4
+   - Condições oficiais conferidas (19/12/2026):
+     10% OFF no Pix · Cartão em até 10x sem juros (parcela mínima R$ 140)
+     Frete Grátis acima de R$ 600 (Sul e Sudeste) · Cupom 1ª compra: PRIMEIRA5
+   - Lazy loading real de vídeos (data-src via IntersectionObserver: não baixa
+     vídeos fora da área visível)
+   - Troca de variante por capítulo isolado em nicho.html (preserva scroll,
+     foco de teclado e vídeos dos demais capítulos)
+   - Rotulagem honesta: distingue vídeos específicos de vídeos de curadoria
+     e sinaliza simulação de CEP / checkout demonstrativo.
    ========================================================================== */
 
 (() => {
@@ -12,11 +19,10 @@
   const PAGE = document.body.dataset.page || "home";
   const WHATSAPP_NUM = "5541991444177";
   const PIX_DISCOUNT = 0.10;
-  const FREE_SHIP_THRESHOLD = 499;
-  const MIN_INSTALLMENT = 125;
-  const MAX_INSTALLMENTS = 6;
+  const FREE_SHIP_THRESHOLD = 600;
+  const MIN_INSTALLMENT = 140;
+  const MAX_INSTALLMENTS = 10;
 
-  // ---------- Estado persistido (sincronizado entre index.html e nicho.html) ----------
   const STORAGE_CART = "roma_v3_cart";
   const STORAGE_COUPON = "roma_v3_coupon";
   const STORAGE_COMPARE = "roma_v3_compare";
@@ -39,7 +45,6 @@
     }
   };
 
-  // Capítulos da página dedicada nicho.html
   const NICHO_CHAPTERS = [
     {
       key: "sospiro",
@@ -93,17 +98,11 @@
       localStorage.setItem(STORAGE_CART, JSON.stringify(state.cart));
       localStorage.setItem(STORAGE_COUPON, state.coupon || "");
       localStorage.setItem(STORAGE_COMPARE, JSON.stringify(state.compare));
-    } catch { /* ignore storage quota errors */ }
+    } catch { /* ignore */ }
   }
-  function byId(id) {
-    return CATALOG.find((p) => p.id === id);
-  }
-  function brl(val) {
-    return val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-  }
-  function pixPrice(price) {
-    return Math.round(price * (1 - PIX_DISCOUNT) * 100) / 100;
-  }
+  function byId(id) { return CATALOG.find((p) => p.id === id); }
+  function brl(val) { return val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" }); }
+  function pixPrice(price) { return Math.round(price * (1 - PIX_DISCOUNT) * 100) / 100; }
   function calcInstallments(total) {
     const count = Math.max(1, Math.min(MAX_INSTALLMENTS, Math.floor(total / MIN_INSTALLMENT)));
     return { count, value: total / count };
@@ -122,10 +121,18 @@
   }
   function renderDots(score) {
     let html = '<span class="qual-dots" aria-hidden="true">';
-    for (let i = 1; i <= 5; i++) {
-      html += `<span class="qual-dot ${i <= score ? "on" : ""}"></span>`;
-    }
+    for (let i = 1; i <= 5; i++) html += `<span class="qual-dot ${i <= score ? "on" : ""}"></span>`;
     return html + "</span>";
+  }
+  function specificVideoCount(p) {
+    return (p.videos || []).filter((v) => !v.generic).length;
+  }
+  function videoHintLabel(p) {
+    const spec = specificVideoCount(p);
+    const total = (p.videos || []).length;
+    if (spec > 0) return `▶ Ver ${spec} ${spec === 1 ? "vídeo do frasco" : "vídeos do frasco"}`;
+    if (total > 0) return `▶ Vídeo de curadoria`;
+    return "Ver ficha";
   }
 
   // ---------- Toast ----------
@@ -152,20 +159,30 @@
     update();
   }
 
-  // ---------- Autoplay Video Engine (True muted autoplay + IntersectionObserver) ----------
+  // ---------- Lazy Autoplay Video Engine (zero download fora da viewport) ----------
   let videoObserver = null;
+
+  function hydrateVideoSource(video) {
+    if (!video || video.dataset.loaded === "true") return;
+    const src = video.dataset.src;
+    if (src) {
+      video.src = src;
+      video.preload = "metadata";
+      video.load();
+    }
+    video.dataset.loaded = "true";
+  }
 
   function tryPlayMuted(video) {
     if (!video) return;
+    hydrateVideoSource(video);
     video.muted = true;
     video.defaultMuted = true;
     video.playsInline = true;
     video.setAttribute("muted", "");
     video.setAttribute("playsinline", "");
     const p = video.play();
-    if (p && typeof p.catch === "function") {
-      p.catch(() => {});
-    }
+    if (p && typeof p.catch === "function") p.catch(() => {});
   }
 
   function observeAutoplayVideos(root = document) {
@@ -184,7 +201,7 @@
             }
           });
         },
-        { threshold: 0.15 }
+        { rootMargin: "120px 0px", threshold: 0.1 }
       );
     }
 
@@ -193,14 +210,11 @@
       v.defaultMuted = true;
       v.playsInline = true;
       if (videoObserver) videoObserver.observe(v);
-      // Tenta iniciar imediatamente para vídeos já visíveis acima da dobra ou dentro de modais
-      tryPlayMuted(v);
-      v.addEventListener("loadeddata", () => {
-        const rect = v.getBoundingClientRect();
-        if (rect.bottom > 0 && rect.top < window.innerHeight) {
-          tryPlayMuted(v);
-        }
-      }, { once: true });
+      const rect = v.getBoundingClientRect();
+      const inView = rect.width > 0 && rect.height > 0 && rect.bottom > -120 && rect.top < window.innerHeight + 120;
+      if (inView) {
+        tryPlayMuted(v);
+      }
     });
   }
 
@@ -210,23 +224,19 @@
     if (!track) return;
 
     const runwayItems = CATALOG.filter((p) => p.runway);
-    const makeCard = (p) => {
-      const vidCount = (p.videos || []).length;
-      return `
-        <article class="runway-item" data-open-pdp="${p.id}" role="button" tabindex="0" aria-label="Inspecionar ${escapeHtml(p.name)}">
-          <span class="runway-item-tag ${p.category === "nicho" ? "nicho" : ""}">${escapeHtml(p.badge)}</span>
-          <div class="runway-bottle-wrap">
-            <img src="${p.image}" alt="${escapeHtml(p.name)}" loading="eager">
-          </div>
-          <div class="runway-brand">${escapeHtml(p.brand)} · ${escapeHtml(p.volume)}</div>
-          <h2 class="runway-name">${escapeHtml(p.name)}</h2>
-          <div class="runway-price">${brl(pixPrice(p.price))} no Pix</div>
-          <div class="runway-vid-hint">▶ ${vidCount} ${vidCount === 1 ? "vídeo real" : "vídeos reais"}</div>
-        </article>
-      `;
-    };
+    const makeCard = (p) => `
+      <article class="runway-item" data-open-pdp="${p.id}" role="button" tabindex="0" aria-label="Inspecionar ${escapeHtml(p.name)}">
+        <span class="runway-item-tag ${p.category === "nicho" ? "nicho" : ""}">${escapeHtml(p.badge)}</span>
+        <div class="runway-bottle-wrap">
+          <img src="${p.image}" alt="${escapeHtml(p.name)}" loading="eager">
+        </div>
+        <div class="runway-brand">${escapeHtml(p.brand)} · ${escapeHtml(p.volume)}</div>
+        <h2 class="runway-name">${escapeHtml(p.name)}</h2>
+        <div class="runway-price">${brl(pixPrice(p.price))} no Pix</div>
+        <div class="runway-vid-hint">${videoHintLabel(p)}</div>
+      </article>
+    `;
 
-    // Duplicamos exatamente 1x para o loop CSS translateX(-50%) ser infinito e suave
     const cardsHTML = runwayItems.map(makeCard).join("");
     track.innerHTML = cardsHTML + cardsHTML;
 
@@ -240,7 +250,7 @@
     }
   }
 
-  // ---------- ACT III: Home Autoplay Reels Scroller (index.html) ----------
+  // ---------- ACT III: Home Lazy Autoplay Reels Scroller (index.html) ----------
   function renderHomeReels() {
     const scroller = document.getElementById("reelsScroller");
     if (!scroller) return;
@@ -250,9 +260,7 @@
       if (!prod) return "";
       return `
         <article class="reel-card" data-play-video="${r.video}" data-video-title="${escapeHtml(r.title)}" data-video-product="${prod.id}" role="button" tabindex="0" aria-label="Assistir vídeo com som: ${escapeHtml(r.title)}">
-          <video autoplay muted loop playsinline preload="metadata" poster="${r.poster}" data-autoplay="true">
-            <source src="${r.video}" type="video/mp4">
-          </video>
+          <video muted loop playsinline preload="none" poster="${r.poster}" data-autoplay="true" data-src="${r.video}"></video>
           <div class="reel-top-row">
             <span class="reel-pill">${escapeHtml(r.tag)}</span>
             <span class="reel-sound-badge" title="Toque para abrir com som"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg></span>
@@ -260,7 +268,7 @@
           <div class="reel-bottom">
             <h3 class="reel-title">${escapeHtml(r.title)}</h3>
             <p class="reel-sub">${escapeHtml(r.sub)}</p>
-            <div class="reel-prod-chip" data-open-pdp="${prod.id}">
+            <div class="reel-prod-chip" data-open-pdp="${prod.id}" role="button" tabindex="0">
               <img src="${prod.image}" alt="${escapeHtml(prod.name)}" loading="lazy">
               <div>
                 <strong>${escapeHtml(prod.name)}</strong>
@@ -292,11 +300,9 @@
       return true;
     });
 
-    if (state.sort === "price-desc") {
-      list = [...list].sort((a, b) => b.price - a.price);
-    } else if (state.sort === "price-asc") {
-      list = [...list].sort((a, b) => a.price - b.price);
-    } else {
+    if (state.sort === "price-desc") list = [...list].sort((a, b) => b.price - a.price);
+    else if (state.sort === "price-asc") list = [...list].sort((a, b) => a.price - b.price);
+    else {
       list = [...list].sort((a, b) => {
         if (a.category === "nicho" && b.category !== "nicho") return -1;
         if (b.category === "nicho" && a.category !== "nicho") return 1;
@@ -312,9 +318,7 @@
 
     const list = getFilteredCatalog();
     const counter = document.getElementById("catalogCounter");
-    if (counter) {
-      counter.textContent = `${list.length} ${list.length === 1 ? "fragrância" : "fragrâncias"}`;
-    }
+    if (counter) counter.textContent = `${list.length} ${list.length === 1 ? "fragrância" : "fragrâncias"}`;
 
     if (!list.length) {
       grid.innerHTML = `
@@ -323,31 +327,33 @@
           <button class="btn btn-outline-dark btn-sm" type="button" id="resetFiltersBtn">Limpar filtros</button>
         </div>
       `;
-      const reset = document.getElementById("resetFiltersBtn");
-      if (reset) {
-        reset.addEventListener("click", () => {
-          state.category = "all";
-          state.family = "all";
-          state.search = "";
-          const s = document.getElementById("catalogSearch");
-          if (s) s.value = "";
-          syncFilterUI();
-          renderCatalog();
-        });
-      }
+      document.getElementById("resetFiltersBtn")?.addEventListener("click", () => {
+        state.category = "all";
+        state.family = "all";
+        state.search = "";
+        const s1 = document.getElementById("catalogSearch");
+        const s2 = document.getElementById("heroSearch");
+        if (s1) s1.value = "";
+        if (s2) s2.value = "";
+        syncFilterUI();
+        renderCatalog();
+      });
       return;
     }
 
     grid.innerHTML = list.map((p) => {
       const inCmp = state.compare.includes(p.id);
-      const vidCount = (p.videos || []).length;
+      const specVids = specificVideoCount(p);
+      const vidBadge = specVids > 0
+        ? `▶ ${specVids} ${specVids === 1 ? "vídeo" : "vídeos"}`
+        : "▶ Curadoria";
       const badgeClass = p.category === "nicho" ? "nicho" : (p.bestsellerRank <= 2 ? "wine" : "");
       return `
         <article class="product-card">
           <div class="product-media" data-open-pdp="${p.id}" role="button" tabindex="0" aria-label="Ver detalhes de ${escapeHtml(p.name)}">
             <span class="prod-badge ${badgeClass}">${escapeHtml(p.badge)}</span>
             <img src="${p.image}" alt="${escapeHtml(p.name)}" loading="lazy">
-            <span class="prod-vid-count">▶ ${vidCount} ${vidCount === 1 ? "vídeo" : "vídeos"}</span>
+            <span class="prod-vid-count">${vidBadge}</span>
             <button class="compare-toggle ${inCmp ? "active" : ""}" type="button" data-toggle-compare="${p.id}">
               ${inCmp ? "✓ Comparando" : "+ Comparar"}
             </button>
@@ -356,7 +362,7 @@
             <span>${escapeHtml(p.brand)}</span>
             <span>${escapeHtml(p.volume)}</span>
           </div>
-          <h3 class="prod-title" data-open-pdp="${p.id}">${escapeHtml(p.name)}</h3>
+          <h3 class="prod-title" data-open-pdp="${p.id}" role="button" tabindex="0">${escapeHtml(p.name)}</h3>
           <p class="prod-sub">${escapeHtml(p.familyLabel)} · ${escapeHtml(p.concentration)}</p>
           <div class="prod-pricing">
             <div class="price-pix-line">
@@ -366,7 +372,7 @@
             <div class="price-card-line">ou ${formatInstallmentText(p.price)}</div>
             <div class="prod-actions">
               <button class="btn btn-wine btn-sm" type="button" data-add-cart="${p.id}">Adicionar</button>
-              <button class="btn btn-soft btn-sm" type="button" data-open-pdp="${p.id}">Ver vídeos</button>
+              <button class="btn btn-soft btn-sm" type="button" data-open-pdp="${p.id}">Ver ficha</button>
             </div>
           </div>
         </article>
@@ -375,12 +381,8 @@
   }
 
   function syncFilterUI() {
-    document.querySelectorAll(".cat-tab").forEach((b) => {
-      b.classList.toggle("active", b.dataset.cat === state.category);
-    });
-    document.querySelectorAll(".fam-pill").forEach((b) => {
-      b.classList.toggle("active", b.dataset.family === state.family);
-    });
+    document.querySelectorAll(".cat-tab").forEach((b) => b.classList.toggle("active", b.dataset.cat === state.category));
+    document.querySelectorAll(".fam-pill").forEach((b) => b.classList.toggle("active", b.dataset.family === state.family));
   }
 
   // ---------- Kits (index.html) ----------
@@ -452,11 +454,11 @@
     {
       key: "budget",
       question: "Qual faixa de investimento faz sentido hoje?",
-      hint: "Mostramos o melhor custo-benefício ou o ápice de nicho dentro da sua faixa.",
+      hint: "Mostramos o melhor encaixe dentro da sua faixa.",
       options: [
         { val: "entrada", title: "Até R$ 350", desc: "Best-sellers árabes e descobertas de alto impacto." },
         { val: "inter", title: "Entre R$ 350 e R$ 1.000", desc: "Extrait, Gisada, Montblanc Privée e Amouroud." },
-        { val: "nicho", title: "Alta Perfumaria (acima de R$ 1.000)", desc: "Sospiro e Nishane com amostra 2ml inclusa." },
+        { val: "nicho", title: "Alta Perfumaria (acima de R$ 1.000)", desc: "Sospiro e Nishane em até 10x sem juros." },
         { val: "any", title: "Me mostre o melhor encaixe", desc: "Priorize o cheiro certo independente do valor." }
       ]
     }
@@ -495,34 +497,31 @@
           <span class="quiz-step-label">Resultado Pronto</span>
         </div>
         <h3 class="quiz-question">Seus 3 melhores encaixes na Roma Aroma</h3>
-        <p class="quiz-hint">Clique em qualquer opção para assistir aos vídeos reais daquele frasco ou adicionar direto à sacola.</p>
+        <p class="quiz-hint">Clique em qualquer opção para assistir aos vídeos ou adicionar direto à sacola.</p>
         <div class="quiz-results">
           ${ranked.map(({ p, score }) => `
             <div class="quiz-match-row">
               <img src="${p.image}" alt="${escapeHtml(p.name)}">
               <div>
-                <span class="match-score">${score}% de afinidade · ${(p.videos || []).length} vídeos</span>
+                <span class="match-score">${score}% de afinidade</span>
                 <h4>${escapeHtml(p.name)}</h4>
                 <p>${escapeHtml(p.sensoryLine)}</p>
                 <p style="color:var(--wine); font-weight:700; margin-top:4px;">${brl(pixPrice(p.price))} no Pix · ${formatInstallmentText(p.price)}</p>
               </div>
               <div style="display:flex; flex-direction:column; gap:6px;">
                 <button class="btn btn-wine btn-sm" type="button" data-add-cart="${p.id}">Adicionar</button>
-                <button class="btn btn-soft btn-sm" type="button" data-open-pdp="${p.id}">Ver vídeos</button>
+                <button class="btn btn-soft btn-sm" type="button" data-open-pdp="${p.id}">Ver ficha</button>
               </div>
             </div>
           `).join("")}
         </div>
         <button class="btn btn-outline-dark btn-sm" type="button" id="restartQuizBtn">Refazer consultoria</button>
       `;
-      const restart = document.getElementById("restartQuizBtn");
-      if (restart) {
-        restart.addEventListener("click", () => {
-          state.quizStep = 0;
-          state.quizAnswers = {};
-          renderQuiz();
-        });
-      }
+      document.getElementById("restartQuizBtn")?.addEventListener("click", () => {
+        state.quizStep = 0;
+        state.quizAnswers = {};
+        renderQuiz();
+      });
       return;
     }
 
@@ -554,117 +553,130 @@
         renderQuiz();
       });
     });
-    const prev = document.getElementById("prevQuizBtn");
-    if (prev) {
-      prev.addEventListener("click", () => {
-        state.quizStep = Math.max(0, state.quizStep - 1);
-        renderQuiz();
-      });
-    }
+    document.getElementById("prevQuizBtn")?.addEventListener("click", () => {
+      state.quizStep = Math.max(0, state.quizStep - 1);
+      renderQuiz();
+    });
   }
 
-  // ---------- NICHO.HTML: Full-Width Dark Studio Chapter Panels ----------
+  // ---------- NICHO.HTML: Capítulos isolados (troca de variante SEM reconstruir outros capítulos!) ----------
+  function chapterInnerHTML(ch) {
+    const activeId = state.chapterActive[ch.key] || ch.ids[0];
+    const p = byId(activeId) || byId(ch.ids[0]);
+    if (!p) return "";
+    const firstVid = (p.videos || [])[0];
+    const vidCount = (p.videos || []).length;
+    const inCmp = state.compare.includes(p.id);
+    const vidLabel = firstVid?.generic ? `Curadoria · ${firstVid.title}` : (firstVid?.title || "");
+
+    return `
+      <div class="chapter-grid">
+        <div class="chapter-visual-stack">
+          <div class="chapter-bottle-stage" data-open-pdp="${p.id}" role="button" tabindex="0" aria-label="Abrir ficha de ${escapeHtml(p.name)}">
+            <span class="prod-badge nicho">${escapeHtml(p.badge)}</span>
+            <img src="${p.image}" alt="${escapeHtml(p.name)}" loading="lazy">
+          </div>
+          ${firstVid ? `
+            <div class="chapter-reel-stage" data-play-video="${firstVid.src}" data-video-title="${escapeHtml(firstVid.title)}" data-video-product="${p.id}" role="button" tabindex="0" aria-label="Assistir vídeo com som: ${escapeHtml(firstVid.title)}">
+              <video muted loop playsinline preload="none" poster="${firstVid.poster}" data-autoplay="true" data-src="${firstVid.src}"></video>
+              <div class="chapter-reel-cap">
+                <span><strong>${escapeHtml(vidLabel)}</strong></span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+              </div>
+            </div>
+          ` : ""}
+        </div>
+
+        <div>
+          <div class="chapter-head-meta">
+            <span class="chapter-num">${ch.num}</span>
+            <span class="chapter-origin">${escapeHtml(ch.house)} · ${escapeHtml(ch.origin)}</span>
+          </div>
+
+          <div class="variant-switcher" role="tablist" aria-label="Escolher perfume da ${escapeHtml(ch.house)}">
+            ${ch.ids.map((id) => {
+              const item = byId(id);
+              if (!item) return "";
+              const isSelected = item.id === p.id;
+              return `
+                <button class="var-btn ${isSelected ? "active" : ""}" type="button" role="tab" aria-selected="${isSelected}" data-chapter="${ch.key}" data-variant="${item.id}">
+                  ${escapeHtml(item.name.replace(item.brand, "").trim() || item.name)} · ${escapeHtml(item.volume)}
+                </button>
+              `;
+            }).join("")}
+          </div>
+
+          <h2 class="chapter-title">${escapeHtml(p.name)}</h2>
+          <p class="chapter-story">${escapeHtml(p.story)}</p>
+
+          <div class="chapter-sensory">
+            <strong>Na pele:</strong> ${escapeHtml(p.sensoryLine)}
+          </div>
+
+          <div class="chapter-qual-row">
+            <span>Fixação: <strong>${escapeHtml(p.longevityLabel)}</strong></span>
+            <span>Projeção: <strong>${escapeHtml(p.projectionLabel)}</strong></span>
+            <span>Clima: <strong>${escapeHtml(p.climate)}</strong></span>
+          </div>
+
+          <div class="dark-pyramid">
+            <div class="dark-pyramid-row"><strong>Topo</strong><span>${escapeHtml(p.notes.top.join(", "))}</span></div>
+            <div class="dark-pyramid-row"><strong>Coração</strong><span>${escapeHtml(p.notes.heart.join(", "))}</span></div>
+            <div class="dark-pyramid-row"><strong>Fundo</strong><span>${escapeHtml(p.notes.base.join(", "))}</span></div>
+          </div>
+
+          <div class="chapter-sample-pill">
+            ✦ Condição oficial: até 10x sem juros (mín. R$ 140/parcela) · 100% original com NF-e · Frete Grátis &gt; R$ 600 (Sul/Sudeste)
+          </div>
+
+          <div class="chapter-price-bar">
+            <div>
+              <div class="chapter-price-pix">${brl(pixPrice(p.price))} <small>no Pix (-10%)</small></div>
+              <div class="chapter-price-card">No cartão: <strong style="color:#FAF7F2;">${brl(p.price)}</strong> em até ${formatInstallmentText(p.price)}</div>
+            </div>
+            <div class="chapter-actions">
+              <button class="btn btn-gold" type="button" data-add-cart="${p.id}">Adicionar à sacola</button>
+              <button class="btn btn-outline-light btn-sm" type="button" data-open-pdp="${p.id}">
+                Ver ficha &amp; vídeos (${vidCount})
+              </button>
+              <button class="btn btn-outline-light btn-sm" type="button" data-toggle-compare="${p.id}">
+                ${inCmp ? "✓ Comparando" : "+ Comparar"}
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
   function renderNichoChapters() {
     const container = document.getElementById("nichoChapters");
     if (!container) return;
 
-    container.innerHTML = NICHO_CHAPTERS.map((ch) => {
-      const activeId = state.chapterActive[ch.key] || ch.ids[0];
-      const p = byId(activeId) || byId(ch.ids[0]);
-      if (!p) return "";
-      const firstVid = (p.videos || [])[0];
-      const vidCount = (p.videos || []).length;
-      const inCmp = state.compare.includes(p.id);
-
-      return `
-        <section class="house-chapter ${ch.alt ? "alt" : ""}" id="${ch.id}">
-          <div class="container">
-            <div class="chapter-grid">
-              <div class="chapter-visual-stack">
-                <div class="chapter-bottle-stage" data-open-pdp="${p.id}" role="button" tabindex="0" aria-label="Abrir ficha de ${escapeHtml(p.name)}">
-                  <span class="prod-badge nicho">${escapeHtml(p.badge)}</span>
-                  <img src="${p.image}" alt="${escapeHtml(p.name)}" loading="lazy">
-                </div>
-                ${firstVid ? `
-                  <div class="chapter-reel-stage" data-play-video="${firstVid.src}" data-video-title="${escapeHtml(firstVid.title)}" data-video-product="${p.id}" role="button" tabindex="0" aria-label="Assistir vídeo com som: ${escapeHtml(firstVid.title)}">
-                    <video autoplay muted loop playsinline preload="metadata" poster="${firstVid.poster}" data-autoplay="true">
-                      <source src="${firstVid.src}" type="video/mp4">
-                    </video>
-                    <div class="chapter-reel-cap">
-                      <span><strong>${escapeHtml(firstVid.title)}</strong></span>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                    </div>
-                  </div>
-                ` : ""}
-              </div>
-
-              <div>
-                <div class="chapter-head-meta">
-                  <span class="chapter-num">${ch.num}</span>
-                  <span class="chapter-origin">${escapeHtml(ch.house)} · ${escapeHtml(ch.origin)}</span>
-                </div>
-
-                <div class="variant-switcher" role="tablist" aria-label="Escolher perfume da ${escapeHtml(ch.house)}">
-                  ${ch.ids.map((id) => {
-                    const item = byId(id);
-                    if (!item) return "";
-                    return `
-                      <button class="var-btn ${item.id === p.id ? "active" : ""}" type="button" data-chapter="${ch.key}" data-variant="${item.id}">
-                        ${escapeHtml(item.name.replace(item.brand, "").trim() || item.name)} · ${escapeHtml(item.volume)}
-                      </button>
-                    `;
-                  }).join("")}
-                </div>
-
-                <h2 class="chapter-title">${escapeHtml(p.name)}</h2>
-                <p class="chapter-story">${escapeHtml(p.story)}</p>
-
-                <div class="chapter-sensory">
-                  <strong>Na pele:</strong> ${escapeHtml(p.sensoryLine)}
-                </div>
-
-                <div class="chapter-qual-row">
-                  <span>Fixação: <strong>${escapeHtml(p.longevityLabel)}</strong></span>
-                  <span>Projeção: <strong>${escapeHtml(p.projectionLabel)}</strong></span>
-                  <span>Clima: <strong>${escapeHtml(p.climate)}</strong></span>
-                </div>
-
-                <div class="dark-pyramid">
-                  <div class="dark-pyramid-row"><strong>Topo</strong><span>${escapeHtml(p.notes.top.join(", "))}</span></div>
-                  <div class="dark-pyramid-row"><strong>Coração</strong><span>${escapeHtml(p.notes.heart.join(", "))}</span></div>
-                  <div class="dark-pyramid-row"><strong>Fundo</strong><span>${escapeHtml(p.notes.base.join(", "))}</span></div>
-                </div>
-
-                <div class="chapter-sample-pill">
-                  ✦ Amostra 2ml inclusa · Teste na pele antes de abrir; não combinou? Troca ou estorno em 7 dias com lacre intacto
-                </div>
-
-                <div class="chapter-price-bar">
-                  <div>
-                    <div class="chapter-price-pix">${brl(pixPrice(p.price))} <small>no Pix (-10%)</small></div>
-                    <div class="chapter-price-card">No cartão: <strong style="color:#FAF7F2;">${brl(p.price)}</strong> em até ${formatInstallmentText(p.price)} · Frete Grátis Segurado</div>
-                  </div>
-                  <div class="chapter-actions">
-                    <button class="btn btn-gold" type="button" data-add-cart="${p.id}">Adicionar à sacola</button>
-                    <button class="btn btn-outline-light btn-sm" type="button" data-open-pdp="${p.id}">
-                      Ver todos os vídeos (${vidCount})
-                    </button>
-                    <button class="btn btn-outline-light btn-sm" type="button" data-toggle-compare="${p.id}">
-                      ${inCmp ? "✓ Comparando" : "+ Comparar"}
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-      `;
-    }).join("");
+    container.innerHTML = NICHO_CHAPTERS.map((ch) => `
+      <section class="house-chapter ${ch.alt ? "alt" : ""}" id="${ch.id}" data-chapter-section="${ch.key}">
+        <div class="container">${chapterInnerHTML(ch)}</div>
+      </section>
+    `).join("");
 
     observeAutoplayVideos(container);
   }
 
-  // ---------- PDP Modal (Vídeos Reais Específicos do Produto em Autoplay!) ----------
+  function updateSingleNichoChapter(chapterKey, focusVariantId = null) {
+    const ch = NICHO_CHAPTERS.find((c) => c.key === chapterKey);
+    const sec = document.querySelector(`[data-chapter-section="${chapterKey}"]`);
+    if (!ch || !sec) return;
+    const inner = sec.querySelector(".container");
+    if (!inner) return;
+    inner.innerHTML = chapterInnerHTML(ch);
+    observeAutoplayVideos(inner);
+    if (focusVariantId) {
+      const btn = inner.querySelector(`[data-chapter="${chapterKey}"][data-variant="${focusVariantId}"]`);
+      if (btn) btn.focus({ preventScroll: true });
+    }
+  }
+
+  // ---------- PDP Modal (Só 1º vídeo em autoplay mudo; demais ao toque para não poluir!) ----------
   function openPDP(productId) {
     const p = byId(productId);
     if (!p) return;
@@ -677,8 +689,11 @@
 
     const pix = pixPrice(p.price);
     const saving = p.price - pix;
-    const isNicho = p.price >= 800;
     const vids = p.videos || [];
+    const specCount = specificVideoCount(p);
+    const vidsHeading = specCount > 0
+      ? `Vídeos reais deste perfume (${specCount} específicos · toque para som)`
+      : `Vídeos de curadoria & envio (${vids.length} · toque para som)`;
 
     body.innerHTML = `
       <div class="pdp-grid">
@@ -705,14 +720,15 @@
 
           ${vids.length ? `
             <div>
-              <div class="pdp-reels-title">Vídeos reais deste perfume (${vids.length}) · Toque para som</div>
+              <div class="pdp-reels-title">${vidsHeading}</div>
               <div class="pdp-reels-grid">
-                ${vids.map((v) => `
+                ${vids.map((v, idx) => `
                   <div class="pdp-reel-tile" data-play-video="${v.src}" data-video-title="${escapeHtml(v.title)}" data-video-product="${p.id}" role="button" tabindex="0" aria-label="Assistir ${escapeHtml(v.title)} com som">
-                    <video autoplay muted loop playsinline preload="metadata" poster="${v.poster}" data-autoplay="true">
-                      <source src="${v.src}" type="video/mp4">
-                    </video>
-                    <div class="pdp-reel-tile-cap">${escapeHtml(v.title)}</div>
+                    ${idx === 0
+                      ? `<video autoplay muted loop playsinline preload="metadata" poster="${v.poster}" data-autoplay="true" data-src="${v.src}"></video>`
+                      : `<img src="${v.poster}" alt="${escapeHtml(v.title)}" style="width:100%; height:100%; object-fit:cover;"><span class="pdp-reel-play" aria-hidden="true">▶</span>`
+                    }
+                    <div class="pdp-reel-tile-cap">${v.generic ? "Curadoria · " : ""}${escapeHtml(v.title)}</div>
                   </div>
                 `).join("")}
               </div>
@@ -733,12 +749,6 @@
             <div class="pdp-installments">No cartão: <strong>${brl(p.price)}</strong> em até <strong>${formatInstallmentText(p.price)}</strong></div>
           </div>
 
-          ${isNicho ? `
-            <div class="pdp-sample-banner">
-              ✦ Amostra 2ml inclusa: teste na pele antes de romper o lacre do frasco original.
-            </div>
-          ` : ""}
-
           <div class="pdp-cta-stack">
             <button class="btn btn-wine" type="button" data-add-cart="${p.id}">Adicionar à sacola</button>
             <a class="btn btn-soft" href="https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(`Olá! Quero tirar uma dúvida sobre o perfume ${p.name} (${p.volume}).`)}" target="_blank" rel="noopener">
@@ -748,8 +758,8 @@
 
           <div class="pdp-trust-row">
             <div><strong>100% Original</strong>Lacrado com NF-e</div>
-            <div><strong>Envio Segurado</strong>Saída de Curitiba/PR</div>
-            <div><strong>Troca Garantida</strong>7 dias com lacre intacto</div>
+            <div><strong>Envio Curitiba/PR</strong>Despacho em até 3 dias úteis</div>
+            <div><strong>Cupom 1ª compra</strong>PRIMEIRA5 (5% OFF)</div>
           </div>
 
           <div class="pyramid">
@@ -760,12 +770,13 @@
           </div>
 
           <div>
-            <label for="pdpCepInput" style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-muted);">Simular prazo e frete</label>
+            <label for="pdpCepInput" style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-muted);">Simular prazo e frete (ilustrativo)</label>
             <div class="cep-box">
               <input id="pdpCepInput" type="text" inputmode="numeric" maxlength="9" placeholder="Digite seu CEP (ex: 80010-000)">
-              <button class="btn btn-outline-dark btn-sm" type="button" id="pdpCepBtn">Calcular</button>
+              <button class="btn btn-outline-dark btn-sm" type="button" id="pdpCepBtn">Simular</button>
             </div>
             <div class="cep-result" id="pdpCepResult"></div>
+            <p class="demo-note">Simulação demonstrativa. Na loja final publicada, o cálculo consulta transportadoras e Correios em tempo real.</p>
           </div>
         </div>
       </div>
@@ -776,7 +787,6 @@
     modal.setAttribute("aria-hidden", "false");
     document.body.style.overflow = "hidden";
 
-    // Ativa autoplay nos vídeos específicos deste produto dentro da PDP
     observeAutoplayVideos(body);
 
     const cepBtn = document.getElementById("pdpCepBtn");
@@ -790,12 +800,13 @@
           cepResult.textContent = "Informe os 8 números do CEP.";
           return;
         }
-        const isPR = digits.startsWith("80") || digits.startsWith("81") || digits.startsWith("82") || digits.startsWith("83");
-        const isFree = p.price >= FREE_SHIP_THRESHOLD;
+        const first = digits[0];
+        const isSulSudeste = ["0", "1", "2", "3", "8", "9"].includes(first);
+        const isFree = isSulSudeste && p.price >= FREE_SHIP_THRESHOLD;
         cepResult.style.color = "var(--green)";
-        cepResult.textContent = isPR
-          ? `Curitiba & Região: ${isFree ? "Frete Grátis" : "R$ 16,90"} · Entrega expressa em 1 a 2 dias úteis.`
-          : `Envio Segurado Nacional: ${isFree ? "Frete Grátis" : "R$ 24,90"} · Prazo estimado de 3 a 6 dias úteis.`;
+        cepResult.textContent = isSulSudeste
+          ? `Simulação Sul/Sudeste: ${isFree ? "Frete Grátis (> R$ 600)" : "frete calculado no carrinho"} · Separação até 3 dias úteis + transportadora.`
+          : `Simulação outras regiões: frete calculado pelo CEP no carrinho · Separação até 3 dias úteis + transportadora.`;
       });
     }
   }
@@ -861,7 +872,11 @@
     saveState();
     updateCompareUI();
     if (PAGE === "home") renderCatalog();
-    if (PAGE === "nicho") renderNichoChapters();
+    if (PAGE === "nicho") {
+      NICHO_CHAPTERS.forEach((ch) => {
+        if (ch.ids.includes(productId)) updateSingleNichoChapter(ch.key);
+      });
+    }
   }
 
   function updateCompareUI() {
@@ -926,7 +941,7 @@
     document.body.style.overflow = "hidden";
   }
 
-  // ---------- Cart Drawer (Matemática Transparente + Upsell Coerente) ----------
+  // ---------- Cart Drawer (Condições oficiais + Checkout demonstrativo) ----------
   function addToCart(productId, openDrawer = true) {
     const p = byId(productId);
     if (!p) return;
@@ -982,12 +997,11 @@
     const rows = state.cart.map((c) => ({ ...c, p: byId(c.id) })).filter((r) => r.p);
     const subtotal = rows.reduce((s, r) => s + r.p.price * r.qty, 0);
 
-    // Barra de Frete Grátis
     const pct = Math.min(100, (subtotal / FREE_SHIP_THRESHOLD) * 100);
     if (shipBar) {
       shipBar.innerHTML = subtotal >= FREE_SHIP_THRESHOLD
-        ? `<strong style="color:var(--green);">✓ Frete Segurado Grátis desbloqueado!</strong><div class="free-ship-track"><div class="free-ship-fill" style="width:100%;"></div></div>`
-        : `Faltam <strong>${brl(Math.max(0, FREE_SHIP_THRESHOLD - subtotal))}</strong> para Frete Segurado Grátis.<div class="free-ship-track"><div class="free-ship-fill" style="width:${pct}%;"></div></div>`;
+        ? `<strong style="color:var(--green);">✓ Frete Grátis desbloqueado para Sul e Sudeste!</strong><div class="free-ship-track"><div class="free-ship-fill" style="width:100%;"></div></div>`
+        : `Faltam <strong>${brl(Math.max(0, FREE_SHIP_THRESHOLD - subtotal))}</strong> para Frete Grátis (Sul/Sudeste · acima de R$ 600).<div class="free-ship-track"><div class="free-ship-fill" style="width:${pct}%;"></div></div>`;
     }
 
     if (!rows.length) {
@@ -1020,7 +1034,6 @@
       </div>
     `).join("");
 
-    // Upsell coerente com o perfil da sacola (Nicho -> LPDO / Swiss Arabian; Árabe -> Rasasi / Rayhaan)
     if (upsellEl) {
       const hasNicho = rows.some((r) => r.p.category === "nicho");
       const cartIds = new Set(rows.map((r) => r.p.id));
@@ -1041,20 +1054,20 @@
       ` : "";
     }
 
-    // Matemática 100% transparente: Subtotal cheio -> Cupom -> Total Cartão -> Total Pix (-10%)
-    const couponDiscount = state.coupon === "ROMA5" ? Math.round(subtotal * 0.05 * 100) / 100 : 0;
+    const validCoupon = state.coupon === "PRIMEIRA5" || state.coupon === "ROMA5";
+    const couponDiscount = validCoupon ? Math.round(subtotal * 0.05 * 100) / 100 : 0;
     const cardTotal = Math.max(0, subtotal - couponDiscount);
     const pixTotal = pixPrice(cardTotal);
     const waText = [
-      "Olá Roma Aroma! Quero finalizar meu pedido:",
+      "Olá Roma Aroma! Simulação feita na prévia do novo e-commerce:",
       ...rows.map((r) => `- ${r.qty}x ${r.p.name} (${r.p.volume})`),
-      state.coupon ? `Cupom: ${state.coupon}` : "",
+      validCoupon ? `Cupom: ${state.coupon} (5% OFF)` : "",
       `Total no Pix (-10%): ${brl(pixTotal)} | Cartão: ${brl(cardTotal)} (${formatInstallmentText(cardTotal)})`
     ].filter(Boolean).join("\n");
 
     footEl.innerHTML = `
       <div class="coupon-row">
-        <input id="couponInput" type="text" placeholder="Cupom (teste ROMA5)" value="${escapeHtml(state.coupon)}">
+        <input id="couponInput" type="text" placeholder="Cupom 1ª compra: PRIMEIRA5" value="${escapeHtml(state.coupon)}" aria-label="Cupom de desconto">
         <button class="btn btn-outline-dark btn-sm" type="button" id="applyCouponBtn">Aplicar</button>
       </div>
       <div class="cart-summary-line">
@@ -1063,7 +1076,7 @@
       </div>
       ${couponDiscount > 0 ? `
         <div class="cart-summary-line" style="color:var(--green);">
-          <span>Cupom ROMA5 (5%)</span>
+          <span>Cupom ${escapeHtml(state.coupon)} (5%)</span>
           <span>− ${brl(couponDiscount)}</span>
         </div>
       ` : ""}
@@ -1075,9 +1088,10 @@
         <span>Total no Pix (10% OFF)</span>
         <span>${brl(pixTotal)}</span>
       </div>
-      <a class="btn btn-wine" style="width:100%; margin-top:12px;" href="https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">
-        Finalizar pedido no WhatsApp
+      <a class="btn btn-wine" style="width:100%; margin-top:10px;" href="https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">
+        Enviar pedido pelo WhatsApp (Demo)
       </a>
+      <p class="demo-note" style="text-align:center;">Checkout demonstrativo. Na loja publicada, o cliente finaliza direto via Pix/Cartão nativo.</p>
     `;
 
     const applyBtn = document.getElementById("applyCouponBtn");
@@ -1090,13 +1104,13 @@
           saveState();
           renderCart();
           showToast("Cupom removido.");
-        } else if (code === "ROMA5") {
-          state.coupon = "ROMA5";
+        } else if (code === "PRIMEIRA5" || code === "ROMA5") {
+          state.coupon = code;
           saveState();
           renderCart();
-          showToast("Cupom ROMA5 aplicado (5% OFF).");
+          showToast(`Cupom ${code} aplicado (5% OFF).`);
         } else {
-          showToast("Cupom não reconhecido. Teste ROMA5.");
+          showToast("Cupom não reconhecido. Use PRIMEIRA5 (5% OFF).");
         }
       });
     }
@@ -1123,66 +1137,56 @@
   }
 
   // ---------- Global Event Delegation ----------
+  function handleActionClick(e) {
+    const target = e.target;
+
+    const cmpBtn = target.closest("[data-toggle-compare]");
+    if (cmpBtn) { e.stopPropagation(); toggleCompare(cmpBtn.dataset.toggleCompare); return; }
+
+    const addBtn = target.closest("[data-add-cart]");
+    if (addBtn) { e.stopPropagation(); addToCart(addBtn.dataset.addCart, true); return; }
+
+    const kitBtn = target.closest("[data-add-kit]");
+    if (kitBtn) { e.stopPropagation(); addKitToCart(kitBtn.dataset.addKit); return; }
+
+    const incBtn = target.closest("[data-qty-inc]");
+    if (incBtn) { updateQty(incBtn.dataset.qtyInc, 1); return; }
+
+    const decBtn = target.closest("[data-qty-dec]");
+    if (decBtn) { updateQty(decBtn.dataset.qtyDec, -1); return; }
+
+    const varBtn = target.closest("[data-chapter][data-variant]");
+    if (varBtn) {
+      const chKey = varBtn.dataset.chapter;
+      const varId = varBtn.dataset.variant;
+      state.chapterActive[chKey] = varId;
+      updateSingleNichoChapter(chKey, varId);
+      return;
+    }
+
+    const pdpTrigger = target.closest("[data-open-pdp]");
+    if (pdpTrigger) { e.stopPropagation(); openPDP(pdpTrigger.dataset.openPdp); return; }
+
+    const vidTrigger = target.closest("[data-play-video]");
+    if (vidTrigger) {
+      e.stopPropagation();
+      openVideoModal(vidTrigger.dataset.playVideo, vidTrigger.dataset.videoTitle, vidTrigger.dataset.videoProduct);
+      return;
+    }
+  }
+
   function bindEvents() {
-    document.addEventListener("click", (e) => {
-      const target = e.target;
+    document.addEventListener("click", handleActionClick);
 
-      // 1. Botão comparar
-      const cmpBtn = target.closest("[data-toggle-compare]");
-      if (cmpBtn) {
-        e.stopPropagation();
-        toggleCompare(cmpBtn.dataset.toggleCompare);
-        return;
-      }
-
-      // 2. Adicionar ao carrinho / kit / qty
-      const addBtn = target.closest("[data-add-cart]");
-      if (addBtn) {
-        e.stopPropagation();
-        addToCart(addBtn.dataset.addCart, true);
-        return;
-      }
-      const kitBtn = target.closest("[data-add-kit]");
-      if (kitBtn) {
-        e.stopPropagation();
-        addKitToCart(kitBtn.dataset.addKit);
-        return;
-      }
-      const incBtn = target.closest("[data-qty-inc]");
-      if (incBtn) { updateQty(incBtn.dataset.qtyInc, 1); return; }
-      const decBtn = target.closest("[data-qty-dec]");
-      if (decBtn) { updateQty(decBtn.dataset.qtyDec, -1); return; }
-
-      // 3. Troca de variante nos capítulos de nicho.html
-      const varBtn = target.closest("[data-chapter][data-variant]");
-      if (varBtn) {
-        state.chapterActive[varBtn.dataset.chapter] = varBtn.dataset.variant;
-        renderNichoChapters();
-        return;
-      }
-
-      // 4. Abrir PDP (checa antes do vídeo para o chip dentro do reel abrir a ficha!)
-      const pdpTrigger = target.closest("[data-open-pdp]");
-      if (pdpTrigger) {
-        e.stopPropagation();
-        openPDP(pdpTrigger.dataset.openPdp);
-        return;
-      }
-
-      // 5. Abrir modal de vídeo com som
-      const vidTrigger = target.closest("[data-play-video]");
-      if (vidTrigger) {
-        e.stopPropagation();
-        openVideoModal(
-          vidTrigger.dataset.playVideo,
-          vidTrigger.dataset.videoTitle,
-          vidTrigger.dataset.videoProduct
-        );
-        return;
+    // Teclado (Enter / Espaço) em cards role="button"
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") { closeAllModals(true); return; }
+      if ((e.key === "Enter" || e.key === " ") && e.target.getAttribute?.("role") === "button") {
+        e.preventDefault();
+        e.target.click();
       }
     });
 
-    // Header & Modal controls
     document.getElementById("openCartBtn")?.addEventListener("click", openCart);
     document.getElementById("closeCartBtn")?.addEventListener("click", () => closeAllModals(true));
     document.getElementById("closeProductModal")?.addEventListener("click", () => closeAllModals(true));
@@ -1197,11 +1201,10 @@
       saveState();
       updateCompareUI();
       if (PAGE === "home") renderCatalog();
-      if (PAGE === "nicho") renderNichoChapters();
+      if (PAGE === "nicho") NICHO_CHAPTERS.forEach((ch) => updateSingleNichoChapter(ch.key));
       showToast("Comparação limpa.");
     });
 
-    // Mobile drawer
     const menuBtn = document.getElementById("menuToggle");
     const mobileDrawer = document.getElementById("mobileDrawer");
     if (menuBtn && mobileDrawer) {
@@ -1223,7 +1226,29 @@
       });
     }
 
-    // Filtros do catálogo (index.html)
+    // Busca na primeira dobra sincronizada com o catálogo
+    const heroSearch = document.getElementById("heroSearch");
+    const heroSearchForm = document.getElementById("heroSearchForm");
+    const catalogSearch = document.getElementById("catalogSearch");
+    if (heroSearch) {
+      heroSearch.addEventListener("input", (e) => {
+        state.search = e.target.value;
+        if (catalogSearch) catalogSearch.value = state.search;
+        renderCatalog();
+      });
+    }
+    if (heroSearchForm) {
+      heroSearchForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (heroSearch) {
+          state.search = heroSearch.value;
+          if (catalogSearch) catalogSearch.value = state.search;
+          renderCatalog();
+        }
+        document.getElementById("catalogo")?.scrollIntoView({ behavior: "smooth" });
+      });
+    }
+
     document.querySelectorAll(".cat-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.category = btn.dataset.cat;
@@ -1238,8 +1263,9 @@
         renderCatalog();
       });
     });
-    document.getElementById("catalogSearch")?.addEventListener("input", (e) => {
+    catalogSearch?.addEventListener("input", (e) => {
       state.search = e.target.value;
+      if (heroSearch) heroSearch.value = state.search;
       renderCatalog();
     });
     document.getElementById("catalogSort")?.addEventListener("change", (e) => {
@@ -1247,19 +1273,13 @@
       renderCatalog();
     });
 
-    // Lista VIP
     document.getElementById("vipForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
       const input = document.getElementById("vipContact");
       if (input && input.value.trim()) {
         input.value = "";
-        showToast("Cadastro VIP confirmado! Você será avisado antes dos lotes raros.");
+        showToast("Cadastro demonstrativo registrado na prévia.");
       }
-    });
-
-    // Tecla ESC fecha modais
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeAllModals(true);
     });
   }
 
@@ -1280,13 +1300,11 @@
       renderNichoChapters();
     }
 
-    // Garante autoplay em vídeos estáticos já no DOM (ex: portal Nicho na Home e Hero de nicho.html)
     observeAutoplayVideos(document);
 
-    // Remove o splash do DOM ao terminar o fade para nunca sobrepor nada
     setTimeout(() => {
       document.querySelector(".intro-splash")?.remove();
-    }, 750);
+    }, 700);
   }
 
   if (document.readyState === "loading") {
