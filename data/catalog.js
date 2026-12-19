@@ -1,5 +1,5 @@
 // Catálogo real da Roma Aroma Perfumaria v3 — Cada produto vinculado aos seus próprios Reels reais do Instagram!
-// Regra oficial da loja: 10% OFF no Pix · Cartão até 6x sem juros (parcela mínima R$ 125,00).
+// Regra oficial da loja: 10% OFF no Pix · Cartão até 10x sem juros (parcela mínima R$ 140,00) · Frete Grátis > R$ 600 Sul/Sudeste · Cupom PRIMEIRA5.
 
 window.ROMA_CATALOG = [
   // ================= ALTA PERFUMARIA & NICHO =================
@@ -23,7 +23,7 @@ window.ROMA_CATALOG = [
     occasions: ["dia", "assinatura", "eventos"],
     climate: "Calor e Meia-estação",
     longevityScore: 5,
-    longevityLabel: "Altíssima (10h+)",
+    longevityLabel: "Muito alta · varia na pele",
     projectionScore: 4,
     projectionLabel: "Marcante",
     sensoryLine: "Cítrico luminoso de toranja com gengibre vibrante e fundo limpo de almíscar e cedro.",
@@ -37,7 +37,7 @@ window.ROMA_CATALOG = [
     videos: [
       { title: "Sospiro Vibrato — \"Ele é o melhor\"", src: "assets/reels/sospiro-vibrato-1.mp4", poster: "assets/reels/sospiro-vibrato-1.jpg" },
       { title: "Universo Vibrato na pele", src: "assets/reels/sospiro-vibrato-2.mp4", poster: "assets/reels/sospiro-vibrato-2.jpg" },
-      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", poster: "assets/reels/nicho-curadoria-1.jpg" }
+      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", generic: true, poster: "assets/reels/nicho-curadoria-1.jpg" }
     ]
   },
   {
@@ -60,7 +60,7 @@ window.ROMA_CATALOG = [
     occasions: ["assinatura", "eventos", "trabalho"],
     climate: "Todas as estações",
     longevityScore: 5,
-    longevityLabel: "Extrema (12h+)",
+    longevityLabel: "Muito alta · varia na pele",
     projectionScore: 5,
     projectionLabel: "Intensa",
     sensoryLine: "Abacaxi suculento e bergamota sobre musgo de carvalho nobre e madeiras secas de rastro inconfundível.",
@@ -72,8 +72,8 @@ window.ROMA_CATALOG = [
     },
     tags: ["abacaxi", "bergamota", "musgo", "amadeirado", "extrait", "nicho", "assinatura"],
     videos: [
-      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", poster: "assets/reels/nicho-curadoria-1.jpg" },
-      { title: "Como chega sua encomenda", src: "assets/videos/unboxing-envio.mp4", poster: "assets/videos/unboxing-envio.jpg" }
+      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", generic: true, poster: "assets/reels/nicho-curadoria-1.jpg" },
+      { title: "Como chega sua encomenda", src: "assets/videos/unboxing-envio.mp4", generic: true, poster: "assets/videos/unboxing-envio.jpg" }
     ]
   },
   {
@@ -96,7 +96,7 @@ window.ROMA_CATALOG = [
     occasions: ["noite", "eventos", "assinatura"],
     climate: "Meia-estação e Noite",
     longevityScore: 5,
-    longevityLabel: "Altíssima (10h+)",
+    longevityLabel: "Muito alta · varia na pele",
     projectionScore: 4,
     projectionLabel: "Marcante",
     sensoryLine: "Releitura mais cremosa e especiada do Hacivat, com pimenta rosa, flor de laranjeira e vetiver haitiano.",
@@ -108,8 +108,8 @@ window.ROMA_CATALOG = [
     },
     tags: ["abacaxi", "pimenta", "vetiver", "amadeirado", "extrait", "nicho"],
     videos: [
-      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", poster: "assets/reels/nicho-curadoria-1.jpg" },
-      { title: "Abrindo perfumes de Nicho", src: "assets/reels/nicho-arabes-1.mp4", poster: "assets/reels/nicho-arabes-1.jpg" }
+      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", generic: true, poster: "assets/reels/nicho-curadoria-1.jpg" },
+      { title: "Abrindo perfumes de Nicho", src: "assets/reels/nicho-arabes-1.mp4", generic: true, poster: "assets/reels/nicho-arabes-1.jpg" }
     ]
   },
   {
@@ -132,7 +132,7 @@ window.ROMA_CATALOG = [
     occasions: ["noite", "eventos"],
     climate: "Noites e Clima Ameno",
     longevityScore: 5,
-    longevityLabel: "Altíssima (10h+)",
+    longevityLabel: "Muito alta · varia na pele",
     projectionScore: 5,
     projectionLabel: "Intensa",
     sensoryLine: "Rum envelhecido, groselha preta e amaretto aquecidos por baunilha, patchouli e benjoim.",
@@ -144,7 +144,7 @@ window.ROMA_CATALOG = [
     },
     tags: ["rum", "ambar", "baunilha", "patchouli", "noite", "nicho"],
     videos: [
-      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", poster: "assets/reels/nicho-curadoria-1.jpg" },
+      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", generic: true, poster: "assets/reels/nicho-curadoria-1.jpg" },
       { title: "Seleção Sospiro na mão", src: "assets/reels/sospiro-vibrato-1.mp4", poster: "assets/reels/sospiro-vibrato-1.jpg" }
     ]
   },
@@ -168,7 +168,7 @@ window.ROMA_CATALOG = [
     occasions: ["assinatura", "trabalho", "noite"],
     climate: "Todas as estações",
     longevityScore: 4,
-    longevityLabel: "Alta (8h–10h)",
+    longevityLabel: "Alta · varia na pele",
     projectionScore: 4,
     projectionLabel: "Marcante",
     sensoryLine: "Manga verde e maçã crocante sobre lavanda, pimenta preta e fundo quente de baunilha e âmbar.",
@@ -205,7 +205,7 @@ window.ROMA_CATALOG = [
     occasions: ["eventos", "dia", "noite"],
     climate: "Todas as estações",
     longevityScore: 5,
-    longevityLabel: "Altíssima (10h+)",
+    longevityLabel: "Muito alta · varia na pele",
     projectionScore: 4,
     projectionLabel: "Elegante",
     sensoryLine: "Tangerina, açafrão e pera suculenta envoltos em rosa búlgara, baunilha cremosa e almíscar branco.",
@@ -217,8 +217,8 @@ window.ROMA_CATALOG = [
     },
     tags: ["rosa", "baunilha", "almiscar", "floral", "nicho"],
     videos: [
-      { title: "Curadoria Feminina que rende elogios", src: "assets/videos/curadoria-feminina.mp4", poster: "assets/videos/curadoria-feminina.jpg" },
-      { title: "Casa Sospiro — Perfumes de Nicho", src: "assets/reels/nicho-curadoria-1.mp4", poster: "assets/reels/nicho-curadoria-1.jpg" }
+      { title: "Curadoria Feminina que rende elogios", src: "assets/videos/curadoria-feminina.mp4", generic: true, poster: "assets/videos/curadoria-feminina.jpg" },
+      { title: "Casa Sospiro — Perfumes de Nicho", src: "assets/reels/nicho-curadoria-1.mp4", generic: true, poster: "assets/reels/nicho-curadoria-1.jpg" }
     ]
   },
   {
@@ -241,7 +241,7 @@ window.ROMA_CATALOG = [
     occasions: ["noite", "eventos"],
     climate: "Noites e Clima Ameno",
     longevityScore: 5,
-    longevityLabel: "Altíssima (10h+)",
+    longevityLabel: "Muito alta · varia na pele",
     projectionScore: 4,
     projectionLabel: "Intensa",
     sensoryLine: "Cardamomo da Guatemala, incenso, noz-moscada e fava tonka com fundo quente de couro e baunilha.",
@@ -277,7 +277,7 @@ window.ROMA_CATALOG = [
     occasions: ["noite", "eventos"],
     climate: "Noites e Outono/Inverno",
     longevityScore: 4,
-    longevityLabel: "Alta (8h–10h)",
+    longevityLabel: "Alta · varia na pele",
     projectionScore: 4,
     projectionLabel: "Marcante",
     sensoryLine: "Rosa vermelha aveludada com lichia, íris e madeiras escuras com toque de oud elegante.",
@@ -289,8 +289,8 @@ window.ROMA_CATALOG = [
     },
     tags: ["rosa", "oud", "ambar", "floral", "nicho"],
     videos: [
-      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", poster: "assets/reels/nicho-curadoria-1.jpg" },
-      { title: "Curadoria Feminina & Compartilhável", src: "assets/videos/curadoria-feminina.mp4", poster: "assets/videos/curadoria-feminina.jpg" }
+      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", generic: true, poster: "assets/reels/nicho-curadoria-1.jpg" },
+      { title: "Curadoria Feminina & Compartilhável", src: "assets/videos/curadoria-feminina.mp4", generic: true, poster: "assets/videos/curadoria-feminina.jpg" }
     ]
   },
 
@@ -315,7 +315,7 @@ window.ROMA_CATALOG = [
     occasions: ["trabalho", "noite", "eventos"],
     climate: "Meia-estação e Noite",
     longevityScore: 4,
-    longevityLabel: "Alta (8h–10h)",
+    longevityLabel: "Alta · varia na pele",
     projectionScore: 3,
     projectionLabel: "Moderada a Marcante",
     sensoryLine: "Incenso somali refinado envolto em especiarias quentes, âmbar seco e vetiver executivo.",
@@ -351,7 +351,7 @@ window.ROMA_CATALOG = [
     occasions: ["noite", "eventos", "assinatura"],
     climate: "Meia-estação e Noite",
     longevityScore: 5,
-    longevityLabel: "Altíssima (10h+)",
+    longevityLabel: "Muito alta · varia na pele",
     projectionScore: 4,
     projectionLabel: "Marcante",
     sensoryLine: "Patchouli aveludado com cardamomo, figo maduro e madeira de cashmere em concentração Extrait.",
@@ -364,7 +364,7 @@ window.ROMA_CATALOG = [
     tags: ["patchouli", "especiarias", "amadeirado", "extrait", "oud"],
     videos: [
       { title: "Patchouli 01, Shaghaf & Leather", src: "assets/reels/swiss-patchouli-1.mp4", poster: "assets/reels/swiss-patchouli-1.jpg" },
-      { title: "Abrindo perfumes árabes de Nicho", src: "assets/reels/nicho-arabes-1.mp4", poster: "assets/reels/nicho-arabes-1.jpg" }
+      { title: "Abrindo perfumes árabes de Nicho", src: "assets/reels/nicho-arabes-1.mp4", generic: true, poster: "assets/reels/nicho-arabes-1.jpg" }
     ]
   },
   {
@@ -387,7 +387,7 @@ window.ROMA_CATALOG = [
     occasions: ["assinatura", "eventos"],
     climate: "Todas as estações",
     longevityScore: 5,
-    longevityLabel: "Altíssima (10h+)",
+    longevityLabel: "Muito alta · varia na pele",
     projectionScore: 4,
     projectionLabel: "Elegante",
     sensoryLine: "Madeiras secas brasileiras, resinas quentes e pimenta rosa em concentração Parfum.",
@@ -399,8 +399,8 @@ window.ROMA_CATALOG = [
     },
     tags: ["amadeirado", "ambar", "nicho", "autoral"],
     videos: [
-      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", poster: "assets/reels/nicho-curadoria-1.jpg" },
-      { title: "Como chega sua encomenda", src: "assets/videos/unboxing-envio.mp4", poster: "assets/videos/unboxing-envio.jpg" }
+      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", generic: true, poster: "assets/reels/nicho-curadoria-1.jpg" },
+      { title: "Como chega sua encomenda", src: "assets/videos/unboxing-envio.mp4", generic: true, poster: "assets/videos/unboxing-envio.jpg" }
     ]
   },
   {
@@ -423,7 +423,7 @@ window.ROMA_CATALOG = [
     occasions: ["noite", "eventos", "assinatura"],
     climate: "Noites e Clima Ameno",
     longevityScore: 5,
-    longevityLabel: "Altíssima (10h+)",
+    longevityLabel: "Muito alta · varia na pele",
     projectionScore: 5,
     projectionLabel: "Intensa",
     sensoryLine: "Notas verdes esfumaçadas, resinas quentes, café torrado, tabaco e oud com assinatura italiana.",
@@ -459,7 +459,7 @@ window.ROMA_CATALOG = [
     occasions: ["dia", "trabalho", "assinatura"],
     climate: "Calor e Dia a Dia",
     longevityScore: 4,
-    longevityLabel: "Alta (8h+)",
+    longevityLabel: "Alta · varia na pele",
     projectionScore: 3,
     projectionLabel: "Moderada e Polida",
     sensoryLine: "Frescor cristalino de bergamota e néroli com florais brancos limpos e almíscar macio.",
@@ -497,7 +497,7 @@ window.ROMA_CATALOG = [
     occasions: ["dia", "trabalho", "assinatura"],
     climate: "Calor Intenso e Verão",
     longevityScore: 4,
-    longevityLabel: "Boa a Alta (7h–9h)",
+    longevityLabel: "Boa a alta · varia na pele",
     projectionScore: 4,
     projectionLabel: "Refrescante",
     sensoryLine: "Brisa marinha revigorante, cítricos gelados e base limpa amadeirada para o calor brasileiro.",
@@ -533,7 +533,7 @@ window.ROMA_CATALOG = [
     occasions: ["dia", "assinatura", "noite"],
     climate: "Todas as estações",
     longevityScore: 4,
-    longevityLabel: "Alta (8h–10h)",
+    longevityLabel: "Alta · varia na pele",
     projectionScore: 4,
     projectionLabel: "Marcante",
     sensoryLine: "Bergamota e gengibre especiado com chá preto aromático e fundo limpo de ambroxan.",
@@ -569,7 +569,7 @@ window.ROMA_CATALOG = [
     occasions: ["assinatura", "eventos", "noite"],
     climate: "Todas as estações",
     longevityScore: 5,
-    longevityLabel: "Altíssima (10h+)",
+    longevityLabel: "Muito alta · varia na pele",
     projectionScore: 5,
     projectionLabel: "Intensa",
     sensoryLine: "Abertura vibrante de limão siciliano e abacaxi sobre bétula esfumaçada e ambroxan.",
@@ -605,7 +605,7 @@ window.ROMA_CATALOG = [
     occasions: ["noite", "eventos"],
     climate: "Noites e Clima Ameno",
     longevityScore: 5,
-    longevityLabel: "Altíssima (10h+)",
+    longevityLabel: "Muito alta · varia na pele",
     projectionScore: 4,
     projectionLabel: "Envolvente",
     sensoryLine: "Baunilha Bourbon cremosa aquecida por canela, cardamomo, flor de laranjeira e pralinê.",
@@ -617,8 +617,8 @@ window.ROMA_CATALOG = [
     },
     tags: ["baunilha", "gourmand", "especiarias", "noite", "arabe"],
     videos: [
-      { title: "Abrindo perfumes árabes de Nicho", src: "assets/reels/nicho-arabes-1.mp4", poster: "assets/reels/nicho-arabes-1.jpg" },
-      { title: "3 frascos de destaque", src: "assets/videos/nicho-selecao.mp4", poster: "assets/videos/nicho-selecao.jpg" }
+      { title: "Abrindo perfumes árabes de Nicho", src: "assets/reels/nicho-arabes-1.mp4", generic: true, poster: "assets/reels/nicho-arabes-1.jpg" },
+      { title: "3 frascos de destaque", src: "assets/videos/nicho-selecao.mp4", generic: true, poster: "assets/videos/nicho-selecao.jpg" }
     ]
   },
   {
@@ -641,7 +641,7 @@ window.ROMA_CATALOG = [
     occasions: ["dia", "trabalho"],
     climate: "Calor e Dia a Dia",
     longevityScore: 3,
-    longevityLabel: "Moderada (5h–7h)",
+    longevityLabel: "Moderada · varia na pele",
     projectionScore: 3,
     projectionLabel: "Leve e Limpa",
     sensoryLine: "Bergamota ensolarada, néroli e flor de laranjeira inspirados na Costa Amalfitana.",
@@ -677,9 +677,9 @@ window.ROMA_KITS = [
     id: "kit-dupla-suica-italiana",
     tag: "Nicho + Assinatura",
     title: "Dupla Dia & Noite de Alta Perfumaria",
-    desc: "Gisada Ambassador (100ml) para assinatura versátil + LPDO Hash Intense (100ml) para noites marcantes, já com Amostra 2ml inclusa.",
+    desc: "Gisada Ambassador (100ml) para assinatura versátil + LPDO Hash Intense (100ml) para noites marcantes, com Frete Grátis (Sul/Sudeste) e até 7x sem juros.",
     items: ["gisada-ambassador", "lpdo-hash-intense"],
-    bonus: "Frete Grátis + Amostra 2ml de Alta Perfumaria"
+    bonus: "Frete Grátis Sul/Sudeste + 10% OFF no Pix"
   },
   {
     id: "kit-arabes-campea",
@@ -687,7 +687,7 @@ window.ROMA_KITS = [
     title: "Dupla Árabe Frescor & Presença",
     desc: "Rayhaan Aquatica (Nº 1 da loja no calor) + Rasasi Hawas Kobra (alta fixação) — cobertura completa para o ano inteiro.",
     items: ["rayhaan-aquatica", "rasasi-hawas-kobra"],
-    bonus: "Frete Grátis + Amostra 2ml inclusa"
+    bonus: "Frete Grátis Sul/Sudeste (acima de R$ 600 com outro item) + 10% OFF no Pix"
   },
   {
     id: "kit-colecionador-nicho",
@@ -695,6 +695,6 @@ window.ROMA_KITS = [
     title: "Ritual Completo Atelier Nicho",
     desc: "Sospiro Vibrato (100ml) + Swiss Arabian Patchouli 01 Extrait (50ml): frescor italiano de dia e patchouli concentrado à noite.",
     items: ["sospiro-vibrato", "swiss-arabian-patchouli-01"],
-    bonus: "Frete Grátis + Amostra 2ml Nishane inclusa"
+    bonus: "Frete Grátis Sul/Sudeste + até 10x sem juros no cartão"
   }
 ];

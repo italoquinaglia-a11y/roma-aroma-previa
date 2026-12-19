@@ -9,10 +9,10 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=33">
+  <link rel="stylesheet" href="styles.css?v=34">
 </head>
 <body data-page="home">
-  <!-- Scroll Hairline & 0.55s Intro Splash -->
+  <!-- Scroll Hairline & Fast Intro Splash -->
   <div class="scroll-line" id="scrollLine" aria-hidden="true"></div>
   <div class="intro-splash" aria-hidden="true">
     <div class="intro-splash-inner">
@@ -62,8 +62,31 @@
   </div>
 
   <main>
-    <!-- ACT I: GLIDING STUDIO RUNWAY + OBSIDIAN COMMAND BAR -->
-    <section class="runway-hero" aria-label="Passarela de frascos em destaque">
+    <!-- ACT I: PRIMEIRA DOBRA (CHAMADA + BUSCA + CTA + PASSARELA EM MOVIMENTO) -->
+    <section class="runway-hero" aria-label="Destaque principal e passarela de frascos">
+      <div class="runway-command-bar">
+        <div class="command-inner">
+          <div>
+            <h1 class="command-headline">Sua presença pede <em>mais</em>.</h1>
+            <p class="command-sub">Veja vídeos reais na pele e encontre seu perfume ideal em 30 segundos.</p>
+            <p class="command-meta">
+              <strong>10% OFF no Pix</strong> · Cartão em até <strong>10x sem juros</strong> (parcela mín. R$ 140) · Frete Grátis acima de R$ 600 (Sul/Sudeste) · Cupom 1ª compra: <strong>PRIMEIRA5</strong>
+            </p>
+          </div>
+          <div class="command-right">
+            <form class="command-search" id="heroSearchForm" role="search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="heroSearch" type="search" placeholder="Buscar Sospiro, Nishane, Gisada, baunilha..." aria-label="Buscar perfume no catálogo">
+            </form>
+            <div class="command-actions">
+              <a class="btn btn-gold" href="nicho.html">Entrar no Atelier Nicho ✦</a>
+              <a class="btn btn-outline-light" href="#consultor">Quiz 30s</a>
+              <a class="btn-link-light" href="#catalogo">Explorar catálogo →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <div class="runway-top-meta">
         <button class="runway-pause" id="runwayPause" type="button" aria-label="Pausar ou retomar passarela" title="Pausar/Retomar passarela">||</button>
         <div class="runway-live-pill">
@@ -76,22 +99,6 @@
           <!-- Renderizado via app.js -->
         </div>
       </div>
-
-      <div class="runway-command-bar">
-        <div class="command-inner">
-          <div>
-            <h1 class="command-headline">Sua presença pede <em>mais</em>.</h1>
-            <p class="command-meta">
-              <strong>10% OFF no Pix</strong> · Cartão em até <strong>6x sem juros</strong> (parcela mín. R$ 125) · Envio segurado de Curitiba com NF-e
-            </p>
-          </div>
-          <div class="command-actions">
-            <a class="btn btn-gold" href="nicho.html">Entrar no Atelier Nicho ✦</a>
-            <a class="btn btn-outline-light" href="#consultor">Me ajuda a escolher (30s)</a>
-            <a class="btn btn-wine" href="#catalogo">Explorar catálogo</a>
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- ACT II: PORTAL IMERSIVO PARA O ATELIER NICHO (nicho.html) -->
@@ -102,7 +109,7 @@
             <span class="kicker">Experiência Dedicada · Alta Perfumaria</span>
             <h2 class="display-h2">Atelier Nicho: um espaço à parte para frascos raros.</h2>
             <p class="portal-lead">
-              Casas independentes da Itália, Turquia, Suíça e França separadas dos best-sellers do dia a dia — com vídeos reais na pele, pirâmide detalhada e amostra 2ml inclusa para testar antes de romper o lacre.
+              Casas independentes da Itália, Turquia, Suíça e França separadas dos best-sellers do dia a dia — com vídeos reais na pele, pirâmide olfativa clara e condições oficiais de até 10x sem juros (mín. R$ 140/parcela).
             </p>
             <div class="portal-houses">
               <span>Sospiro · Turim</span>
@@ -112,19 +119,17 @@
               <span>Amouroud · NY</span>
             </div>
             <div style="display:flex; flex-wrap:wrap; gap:12px;">
-              <a class="btn btn-gold" href="nicho.html">Entrar na Experiência Atelier Nicho →</a>
+              <a class="btn btn-gold" href="nicho.html">Descobrir fragrâncias →</a>
               <button class="btn btn-outline-light" type="button" data-open-pdp="sospiro-vibrato">Ver Sospiro Vibrato agora</button>
             </div>
           </div>
 
           <div class="portal-stage">
             <a class="portal-photo-card" href="nicho.html" aria-label="Explorar Atelier Nicho">
-              <img src="assets/editorial/hero-nicho.jpg" alt="Editorial de Alta Perfumaria Roma Aroma">
+              <img src="assets/editorial/hero-nicho.jpg" alt="Editorial de Alta Perfumaria Roma Aroma" loading="lazy">
             </a>
             <div class="portal-reel-card" data-play-video="assets/reels/sospiro-vibrato-1.mp4" data-video-title="Sospiro Vibrato — &quot;Ele é o melhor&quot;" data-video-product="sospiro-vibrato" role="button" tabindex="0" aria-label="Abrir vídeo com som: Sospiro Vibrato">
-              <video autoplay muted loop playsinline preload="metadata" poster="assets/reels/sospiro-vibrato-1.jpg" data-autoplay="true">
-                <source src="assets/reels/sospiro-vibrato-1.mp4" type="video/mp4">
-              </video>
+              <video muted loop playsinline preload="none" poster="assets/reels/sospiro-vibrato-1.jpg" data-autoplay="true" data-src="assets/reels/sospiro-vibrato-1.mp4"></video>
               <div class="portal-reel-label">
                 <span><strong>Sospiro Vibrato</strong><br>Toque para som</span>
                 <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
@@ -143,7 +148,7 @@
             <span class="kicker wine">@romaaroma.perfumaria · Reels Reais em Autoplay</span>
             <h2 class="section-title">Veja o frasco e a experiência na pele</h2>
             <p class="section-desc">
-              Vídeos reais gravados pela equipe Roma Aroma — cada vídeo vinculado ao seu perfume exato. Toque em qualquer vídeo para assistir com som ou abrir a ficha do perfume.
+              Vídeos reais gravados pela equipe Roma Aroma — carregados sob demanda conforme você navega. Toque em qualquer vídeo para assistir com som ou abrir a ficha do perfume.
             </p>
           </div>
           <a class="btn btn-outline-dark btn-sm" href="nicho.html">Ver capítulos de Nicho →</a>
@@ -160,10 +165,10 @@
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="kicker wine">Catálogo Oficial · 100% Originais Lacrados</span>
+            <span class="kicker wine">Catálogo Oficial · Perfumes Originais</span>
             <h2 class="section-title">Escolha por categoria ou família olfativa</h2>
             <p class="section-desc">
-              Cada card mostra quantos vídeos reais aquele perfume possui. Clique no frasco para abrir os vídeos específicos, pirâmide olfativa e simulação de frete.
+              Preços conferidos na loja oficial (19/12/2026). Clique no frasco para abrir os vídeos reais, pirâmide olfativa e simulação de entrega.
             </p>
           </div>
           <span id="catalogCounter" style="font-family:var(--font-mono); font-size:12px; color:var(--ink-muted);">18 fragrâncias</span>
@@ -213,7 +218,7 @@
             <span class="kicker wine">Combinações Inteligentes · Dia &amp; Noite</span>
             <h2 class="section-title">Kits curados para girar o ano inteiro</h2>
             <p class="section-desc">
-              Duplas escolhidas pela curadoria Roma Aroma para cobrir calor, trabalho e eventos noturnos — com Frete Grátis e Amostra 2ml inclusa.
+              Duplas sugeridas pela curadoria para cobrir calor, trabalho e eventos noturnos — aproveitando o frete grátis acima de R$ 600 (Sul/Sudeste) e parcelamento em até 10x sem juros.
             </p>
           </div>
         </div>
@@ -229,7 +234,7 @@
       <div class="container">
         <div class="quiz-layout">
           <div class="quiz-editorial">
-            <img src="assets/editorial/atelier-notas.jpg" alt="Ingredientes de perfumaria de nicho: bergamota, baunilha, âmbar e especiarias">
+            <img src="assets/editorial/atelier-notas.jpg" alt="Ingredientes de perfumaria de nicho: bergamota, baunilha, âmbar e especiarias" loading="lazy">
             <div class="quiz-editorial-bar">
               <strong>Consultor Olfativo em 30 segundos</strong>
               <span>4 perguntas diretas para encontrar 3 frascos que combinam com o seu uso, clima e orçamento — sem chute no escuro.</span>
@@ -243,15 +248,15 @@
       </div>
     </section>
 
-    <!-- ORIGINALIDADE, PROVA DE ENTREGA E GARANTIA -->
+    <!-- ORIGINALIDADE, CONDIÇÕES REAIS E ARQUITETURA DA NOVA LOJA -->
     <section class="section section-dark" id="garantia">
       <div class="container">
         <div class="section-head">
           <div>
-            <span class="kicker">Compra Segura · Sem Susto no Blind Buy</span>
-            <h2 class="section-title">Por que colecionadores compram na Roma Aroma</h2>
+            <span class="kicker">Condições Oficiais · Operação Real Curitiba/PR</span>
+            <h2 class="section-title">Segurança de loja oficial em cada detalhe</h2>
             <p class="section-desc">
-              Operação real em Curitiba (PR), estoque conferido lote a lote e suporte humano antes e depois da entrega.
+              Perfumes 100% originais enviados de Curitiba (PR) para todo o Brasil, com atendimento consultivo real e transparência total de pagamento e envio.
             </p>
           </div>
           <button class="btn btn-outline-light btn-sm" type="button" data-play-video="assets/videos/unboxing-envio.mp4" data-video-title="Como embalamos e enviamos sua encomenda" data-video-product="sospiro-vibrato">Ver vídeo real da embalagem ▶</button>
@@ -260,23 +265,23 @@
         <div class="trust-grid">
           <div class="trust-card">
             <div class="trust-num">01 · PROCEDÊNCIA</div>
-            <h3>100% Original com NF-e</h3>
-            <p>Todos os frascos seguem lacrados de fábrica, com código de lote verificável e nota fiscal eletrônica em seu nome.</p>
+            <h3>100% Originais com NF-e</h3>
+            <p>Frascos originais lacrados enviados de Curitiba/PR com nota fiscal eletrônica e código de rastreio por e-mail.</p>
           </div>
           <div class="trust-card">
-            <div class="trust-num">02 · NICHO SEM MEDO</div>
-            <h3>Amostra 2ml na linha Nicho</h3>
-            <p>Nos perfumes acima de R$ 800, enviamos amostra 2ml do mesmo perfume: teste na pele antes de abrir o frasco lacrado.</p>
+            <div class="trust-num">02 · PARCELAMENTO NOVO</div>
+            <h3>10% OFF no Pix ou 10x s/ juros</h3>
+            <p>Desconto real de 10% à vista no Pix ou cartão em até 10x sem juros (parcela mínima R$ 140 — nicho acima de R$ 1.400 em 10x).</p>
           </div>
           <div class="trust-card">
-            <div class="trust-num">03 · LOGÍSTICA</div>
-            <h3>Envio Segurado de Curitiba</h3>
-            <p>Embalagem reforçada contra impacto e seguro total da saída até a assinatura na sua porta, para todo o Brasil.</p>
+            <div class="trust-num">03 · FRETE E DESPACHO</div>
+            <h3>Frete Grátis &gt; R$ 600 (Sul/Sudeste)</h3>
+            <p>Até 3 dias úteis para separação e despacho protegido contra impacto; código de rastreio enviado assim que sai para a transportadora.</p>
           </div>
           <div class="trust-card">
-            <div class="trust-num">04 · PAGAMENTO</div>
-            <h3>10% OFF no Pix ou 6x s/ juros</h3>
-            <p>Desconto real de 10% à vista no Pix ou parcelamento transparente no cartão em até 6x sem juros (mínimo R$ 125 por parcela).</p>
+            <div class="trust-num">04 · VERSÃO FINAL (PROPOSTA)</div>
+            <h3>Integração Estoque + Pagamento</h3>
+            <p>Na versão final publicada, este layout se integra direto à Nuvemshop/Shopify e ERP (Tiny) com estoque ao vivo, frete real por CEP e checkout nativo.</p>
           </div>
         </div>
       </div>
@@ -327,9 +332,9 @@
           <h4>Condições Oficiais</h4>
           <ul>
             <li>10% OFF no pagamento via Pix</li>
-            <li>Cartão em até 6x sem juros (mín. R$ 125/parcela)</li>
-            <li>Frete grátis acima de R$ 499</li>
-            <li>Nota Fiscal e Envio Segurado</li>
+            <li>Cartão em até 10x sem juros (mín. R$ 140/parcela)</li>
+            <li>Frete grátis acima de R$ 600 (Sul e Sudeste)</li>
+            <li>Cupom 1ª compra: PRIMEIRA5 (5% OFF)</li>
           </ul>
         </div>
         <div>
@@ -342,8 +347,8 @@
         </div>
       </div>
       <div class="footer-bottom">
-        <span>© 2026 Roma Aroma Perfumaria — Conceito Flagship Digital</span>
-        <span>Cupom de demonstração na sacola: <strong>ROMA5</strong> (5% extra)</span>
+        <span>© 2026 Roma Aroma Perfumaria — Prévia Demonstrativa Flagship Digital v3.4</span>
+        <span>Cupom oficial de 1ª compra na sacola: <strong>PRIMEIRA5</strong> (5% OFF) · Checkout demonstrativo</span>
       </div>
     </div>
   </footer>
@@ -358,7 +363,7 @@
   <!-- SHARED BACKDROP -->
   <div class="backdrop" id="backdrop"></div>
 
-  <!-- PRODUCT DETAIL MODAL (PDP com Vídeos Reais Específicos do Produto em Autoplay) -->
+  <!-- PRODUCT DETAIL MODAL (PDP com Vídeos Reais Específicos do Produto) -->
   <div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-hidden="true">
     <button class="modal-close" id="closeProductModal" type="button" aria-label="Fechar janela">✕</button>
     <div id="productModalBody"></div>
@@ -395,7 +400,7 @@
   <!-- TOP TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data/catalog.js?v=33"></script>
-  <script src="app.js?v=33"></script>
+  <script src="data/catalog.js?v=34"></script>
+  <script src="app.js?v=34"></script>
 </body>
 </html>
