@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Atelier Nicho — Roma Aroma Alta Perfumaria (Sospiro, Nishane, Gisada)</title>
+  <meta name="description" content="Experiência imersiva de Alta Perfumaria de Nicho da Roma Aroma: Sospiro, Nishane, Gisada, Montblanc Privée e Amouroud com vídeos reais na pele e amostra 2ml inclusa.">
+  <link rel="icon" type="image/png" href="assets/emblema-roma.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="nicho-page" data-page="nicho">
+  <!-- Scroll Hairline & 0.55s Intro Splash -->
+  <div class="scroll-line" id="scrollLine" aria-hidden="true"></div>
+  <div class="intro-splash" aria-hidden="true">
+    <div class="intro-splash-inner">
+      <img src="assets/emblema-roma.png" alt="">
+      <span>Atelier Nicho</span>
+    </div>
+  </div>
+
+  <!-- Sticky Pure-Black 62px Header -->
+  <header class="site-header">
+    <a class="header-brand" href="index.html" aria-label="Voltar à Roma Aroma">
+      <img src="assets/emblema-roma.png" alt="Emblema Roma Aroma">
+      <span class="header-brand-text"><span class="roma">Roma</span> <span class="aroma">Aroma</span></span>
+      <span class="header-tag">Atelier Nicho</span>
+    </a>
+
+    <nav class="header-nav" aria-label="Navegação do Atelier Nicho">
+      <a href="index.html">← Loja Completa</a>
+      <a href="#cap-sospiro">01 · Sospiro</a>
+      <a href="#cap-nishane">02 · Nishane</a>
+      <a href="#cap-gisada">03 · Gisada</a>
+      <a href="#cap-privee">04 · Privée &amp; Amouroud</a>
+    </nav>
+
+    <div class="header-right">
+      <button class="hdr-btn" id="openCompareTop" type="button" aria-label="Comparar perfumes">
+        <span>Comparar</span>
+        <span class="cart-badge" id="compareCountTop">0</span>
+      </button>
+      <button class="cart-trigger" id="openCartBtn" type="button" aria-label="Abrir sacola">
+        <span class="hide-sm">Sacola</span>
+        <span class="cart-badge" id="cartCount">0</span>
+      </button>
+      <button class="hdr-btn menu-btn" id="menuToggle" type="button" aria-label="Abrir menu">Menu</button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <a href="index.html">← Voltar à Loja Completa</a>
+    <a class="gold" href="#cap-sospiro">01 · Sospiro (Itália)</a>
+    <a class="gold" href="#cap-nishane">02 · Nishane (Turquia)</a>
+    <a class="gold" href="#cap-gisada">03 · Gisada (Suíça)</a>
+    <a class="gold" href="#cap-privee">04 · Montblanc &amp; Amouroud</a>
+    <a href="#garantia-nicho">Garantia &amp; Amostra 2ml</a>
+  </div>
+
+  <main>
+    <!-- IMMERSIVE NICHO HERO -->
+    <section class="nicho-hero">
+      <div class="nicho-hero-bg" aria-hidden="true">
+        <img src="assets/editorial/hero-nicho.jpg" alt="">
+      </div>
+      <div class="container">
+        <div class="nicho-hero-inner">
+          <div>
+            <span class="kicker">Roma Aroma · Salão Privado de Alta Perfumaria</span>
+            <h1>Onde o perfume deixa de ser acessório e vira <em>assinatura</em>.</h1>
+            <p class="portal-lead" style="max-width:540px;">
+              Um ambiente separado para conhecer cada casa de nicho no ritmo certo: frascos em destaque, vídeos reais na pele rodando automaticamente, pirâmide olfativa clara e amostra 2ml inclusa para testar sem medo antes de romper o lacre.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:12px;">
+              <a class="btn btn-gold" href="#cap-sospiro">Iniciar percurso pelas casas ↓</a>
+              <a class="btn btn-outline-light" href="https://wa.me/5541991444177?text=Ol%C3%A1!%20Quero%20atendimento%20de%20Alta%20Perfumaria%20(Atelier%20Nicho)." target="_blank" rel="noopener">Falar com especialista</a>
+            </div>
+          </div>
+
+          <div class="nicho-hero-reel" data-play-video="assets/reels/sospiro-vibrato-1.mp4" data-video-title="Sospiro Vibrato — &quot;Ele é o melhor&quot;" data-video-product="sospiro-vibrato" role="button" tabindex="0" aria-label="Assistir vídeo Sospiro Vibrato com som">
+            <video autoplay muted loop playsinline preload="metadata" poster="assets/reels/sospiro-vibrato-1.jpg" data-autoplay="true">
+              <source src="assets/reels/sospiro-vibrato-1.mp4" type="video/mp4">
+            </video>
+            <div class="chapter-reel-cap">
+              <span><strong>Sospiro Vibrato</strong> · Vídeo real</span>
+              <span>🔊 Som</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- QUICK CHAPTER BAR -->
+    <div class="nicho-quick-nav">
+      <div class="container">
+        <div class="nicho-quick-nav-inner">
+          <div class="nicho-quick-links">
+            <a href="#cap-sospiro">01 · Sospiro (3 frascos)</a>
+            <a href="#cap-nishane">02 · Nishane (2 frascos)</a>
+            <a href="#cap-gisada">03 · Gisada (2 frascos)</a>
+            <a href="#cap-privee">04 · Montblanc Privée &amp; Amouroud</a>
+          </div>
+          <span style="font-size:12px; color:var(--gold);">✦ Amostra 2ml inclusa em toda compra acima de R$ 800</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4 FULL-WIDTH DARK STUDIO CHAPTER PANELS (RENDERIZADOS POR app.js) -->
+    <div id="nichoChapters"></div>
+
+    <!-- PROTOCOLO DE SEGURANÇA DO ATELIER -->
+    <section class="section section-dark" id="garantia-nicho">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Protocolo Atelier · Blind Buy Seguro</span>
+            <h2 class="section-title">Como funciona a compra de um Nicho na Roma Aroma</h2>
+            <p class="section-desc">
+              Sabemos que investir entre R$ 849 e R$ 1.890 num perfume online exige confiança total. Por isso o nosso protocolo elimina o risco do primeiro pedido.
+            </p>
+          </div>
+          <a class="btn btn-outline-light btn-sm" href="index.html#catalogo">Ver catálogo completo →</a>
+        </div>
+
+        <div class="trust-grid">
+          <div class="trust-card">
+            <div class="trust-num">PASSO 01</div>
+            <h3>Chega com Amostra 2ml</h3>
+            <p>Você recebe o frasco lacrado acompanhado de uma amostra 2ml da mesma fragrância para testar na sua pele por dias.</p>
+          </div>
+          <div class="trust-card">
+            <div class="trust-num">PASSO 02</div>
+            <h3>Aprovou? Abre o lacre</h3>
+            <p>Gostou do desempenho e do rastro? Basta abrir seu frasco 100% original com NF-e e código de lote verificável.</p>
+          </div>
+          <div class="trust-card">
+            <div class="trust-num">PASSO 03</div>
+            <h3>Não combinou? Troca fácil</h3>
+            <p>Com o lacre intacto, você tem até 7 dias para trocar por outra casa do Atelier ou receber o estorno sem burocracia.</p>
+          </div>
+          <div class="trust-card">
+            <div class="trust-num">PASSO 04</div>
+            <h3>Pix 10% OFF ou 6x s/ juros</h3>
+            <p>Todo o Atelier Nicho conta com 10% de desconto à vista no Pix ou 6x sem juros no cartão, com frete segurado grátis.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="header-brand" style="margin-bottom:14px;">
+            <img src="assets/emblema-roma.png" alt="Roma Aroma">
+            <span class="header-brand-text"><span class="roma">Roma</span> <span class="aroma">Aroma</span></span>
+          </div>
+          <p>Atelier de Alta Perfumaria de Nicho da Roma Aroma — Curitiba, PR. Envio segurado para todo o Brasil.</p>
+        </div>
+        <div>
+          <h4>Casas do Atelier</h4>
+          <ul>
+            <li><a href="#cap-sospiro">01 · Sospiro (Itália)</a></li>
+            <li><a href="#cap-nishane">02 · Nishane (Turquia)</a></li>
+            <li><a href="#cap-gisada">03 · Gisada (Suíça)</a></li>
+            <li><a href="#cap-privee">04 · Montblanc &amp; Amouroud</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Loja Completa</h4>
+          <ul>
+            <li><a href="index.html">← Voltar para a Home</a></li>
+            <li><a href="index.html#reels">Todos os Vídeos Reais</a></li>
+            <li><a href="index.html#catalogo">Perfumaria Árabe &amp; Assinatura</a></li>
+            <li><a href="index.html#consultor">Consultor Olfativo (30s)</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Consultoria Direta</h4>
+          <ul>
+            <li><a href="https://wa.me/5541991444177" target="_blank" rel="noopener">WhatsApp: (41) 99144-4177</a></li>
+            <li><a href="https://instagram.com/romaaroma.perfumaria" target="_blank" rel="noopener">@romaaroma.perfumaria</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>© 2026 Roma Aroma Perfumaria — Atelier Nicho</span>
+        <span>Sacola sincronizada com a loja principal · Cupom demo: <strong>ROMA5</strong></span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- COMPARE DOCK -->
+  <div class="compare-dock" id="compareDock" aria-live="polite">
+    <span id="compareDockText">0 perfumes selecionados</span>
+    <button class="btn btn-gold btn-sm" id="openCompareDock" type="button">Comparar lado a lado</button>
+    <button class="hdr-btn" id="clearCompareDock" type="button">Limpar</button>
+  </div>
+
+  <!-- SHARED BACKDROP & MODALS -->
+  <div class="backdrop" id="backdrop"></div>
+
+  <div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <button class="modal-close" id="closeProductModal" type="button" aria-label="Fechar janela">✕</button>
+    <div id="productModalBody"></div>
+  </div>
+
+  <div class="product-modal" id="compareModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <button class="modal-close" id="closeCompareModal" type="button" aria-label="Fechar comparador">✕</button>
+    <div id="compareModalBody"></div>
+  </div>
+
+  <div class="video-modal" id="videoModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="video-modal-head">
+      <strong id="videoModalTitle" style="font-size:13.5px;">Vídeo Real Roma Aroma</strong>
+      <button class="hdr-btn" id="closeVideoModal" type="button" aria-label="Fechar vídeo">✕ Fechar</button>
+    </div>
+    <video class="video-modal-player" id="videoModalPlayer" controls playsinline></video>
+    <div class="video-modal-foot" id="videoModalFoot"></div>
+  </div>
+
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Sua sacola" aria-hidden="true">
+    <div class="cart-head">
+      <h3>Sua Sacola</h3>
+      <button class="hdr-btn" style="color:var(--ink); border-color:var(--line);" id="closeCartBtn" type="button">✕ Fechar</button>
+    </div>
+    <div class="free-ship-bar" id="freeShipBar"></div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-upsell" id="cartUpsell"></div>
+    <div class="cart-foot" id="cartFoot"></div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/catalog.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

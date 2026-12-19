@@ -1,4 +1,4 @@
-// Catálogo real da Roma Aroma Perfumaria (preços e fotos oficiais de dezembro/2026)
+// Catálogo real da Roma Aroma Perfumaria v3 — Cada produto vinculado aos seus próprios Reels reais do Instagram!
 // Regra oficial da loja: 10% OFF no Pix · Cartão até 6x sem juros (parcela mínima R$ 125,00).
 
 window.ROMA_CATALOG = [
@@ -7,7 +7,7 @@ window.ROMA_CATALOG = [
     id: "sospiro-vibrato",
     name: "Sospiro Vibrato",
     brand: "Sospiro",
-    origin: "Itália",
+    origin: "Turim · Itália",
     volume: "100 ml",
     concentration: "Eau de Parfum",
     category: "nicho",
@@ -18,8 +18,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/sospiro-vibrato.webp",
     badge: "Ícone de Nicho",
     featuredNicho: true,
+    runway: true,
     bestsellerRank: 1,
-    gender: "Compartilhável",
     occasions: ["dia", "assinatura", "eventos"],
     climate: "Calor e Meia-estação",
     longevityScore: 5,
@@ -33,13 +33,18 @@ window.ROMA_CATALOG = [
       heart: ["Gengibre", "Notas Herbais", "Acorde Atalcado"],
       base: ["Almíscar Branco", "Cedro", "Âmbar", "Patchouli"]
     },
-    tags: ["bergamota", "toranja", "gengibre", "fresco", "limpo", "nicho", "verao"]
+    tags: ["bergamota", "toranja", "gengibre", "fresco", "limpo", "nicho", "verao"],
+    videos: [
+      { title: "Sospiro Vibrato — \"Ele é o melhor\"", src: "assets/reels/sospiro-vibrato-1.mp4", poster: "assets/reels/sospiro-vibrato-1.jpg" },
+      { title: "Universo Vibrato na pele", src: "assets/reels/sospiro-vibrato-2.mp4", poster: "assets/reels/sospiro-vibrato-2.jpg" },
+      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", poster: "assets/reels/nicho-curadoria-1.jpg" }
+    ]
   },
   {
     id: "nishane-hacivat-100",
     name: "Nishane Hacivat",
     brand: "Nishane",
-    origin: "Istambul",
+    origin: "Istambul · Turquia",
     volume: "100 ml",
     concentration: "Extrait de Parfum",
     category: "nicho",
@@ -50,8 +55,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/nishane-hacivat-100.webp",
     badge: "Extrait de Parfum",
     featuredNicho: true,
+    runway: true,
     bestsellerRank: 2,
-    gender: "Compartilhável",
     occasions: ["assinatura", "eventos", "trabalho"],
     climate: "Todas as estações",
     longevityScore: 5,
@@ -65,13 +70,17 @@ window.ROMA_CATALOG = [
       heart: ["Cedro", "Patchouli", "Jasmim"],
       base: ["Musgo de Carvalho", "Madeiras Nobres"]
     },
-    tags: ["abacaxi", "bergamota", "musgo", "amadeirado", "extrait", "nicho", "assinatura"]
+    tags: ["abacaxi", "bergamota", "musgo", "amadeirado", "extrait", "nicho", "assinatura"],
+    videos: [
+      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", poster: "assets/reels/nicho-curadoria-1.jpg" },
+      { title: "Como chega sua encomenda", src: "assets/videos/unboxing-envio.mp4", poster: "assets/videos/unboxing-envio.jpg" }
+    ]
   },
   {
     id: "nishane-hacivat-x",
     name: "Nishane Hacivat X",
     brand: "Nishane",
-    origin: "Istambul",
+    origin: "Istambul · Turquia",
     volume: "50 ml",
     concentration: "Extrait de Parfum",
     category: "nicho",
@@ -82,8 +91,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/nishane-hacivat-x.webp",
     badge: "Edição X",
     featuredNicho: true,
+    runway: false,
     bestsellerRank: 4,
-    gender: "Compartilhável",
     occasions: ["noite", "eventos", "assinatura"],
     climate: "Meia-estação e Noite",
     longevityScore: 5,
@@ -97,13 +106,17 @@ window.ROMA_CATALOG = [
       heart: ["Lima", "Jasmim", "Flor de Laranjeira"],
       base: ["Vetiver do Haiti", "Cedro", "Patchouli"]
     },
-    tags: ["abacaxi", "pimenta", "vetiver", "amadeirado", "extrait", "nicho"]
+    tags: ["abacaxi", "pimenta", "vetiver", "amadeirado", "extrait", "nicho"],
+    videos: [
+      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", poster: "assets/reels/nicho-curadoria-1.jpg" },
+      { title: "Abrindo perfumes de Nicho", src: "assets/reels/nicho-arabes-1.mp4", poster: "assets/reels/nicho-arabes-1.jpg" }
+    ]
   },
   {
     id: "sospiro-il-padrino",
     name: "Sospiro Il Padrino",
     brand: "Sospiro",
-    origin: "Itália",
+    origin: "Turim · Itália",
     volume: "100 ml",
     concentration: "Eau de Parfum",
     category: "nicho",
@@ -114,8 +127,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/sospiro-il-padrino.webp",
     badge: "Exclusivo",
     featuredNicho: true,
+    runway: false,
     bestsellerRank: 5,
-    gender: "Masculino / Compartilhável",
     occasions: ["noite", "eventos"],
     climate: "Noites e Clima Ameno",
     longevityScore: 5,
@@ -129,13 +142,17 @@ window.ROMA_CATALOG = [
       heart: ["Âmbar", "Patchouli", "Sândalo"],
       base: ["Baunilha", "Benjoim", "Ládano"]
     },
-    tags: ["rum", "ambar", "baunilha", "patchouli", "noite", "nicho"]
+    tags: ["rum", "ambar", "baunilha", "patchouli", "noite", "nicho"],
+    videos: [
+      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", poster: "assets/reels/nicho-curadoria-1.jpg" },
+      { title: "Seleção Sospiro na mão", src: "assets/reels/sospiro-vibrato-1.mp4", poster: "assets/reels/sospiro-vibrato-1.jpg" }
+    ]
   },
   {
     id: "gisada-ambassador",
     name: "Gisada Ambassador Men",
     brand: "Gisada",
-    origin: "Suíça",
+    origin: "Zurique · Suíça",
     volume: "100 ml",
     concentration: "Eau de Parfum",
     category: "nicho",
@@ -146,8 +163,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/gisada-ambassador.webp",
     badge: "Best-Seller Suíço",
     featuredNicho: true,
+    runway: true,
     bestsellerRank: 3,
-    gender: "Masculino",
     occasions: ["assinatura", "trabalho", "noite"],
     climate: "Todas as estações",
     longevityScore: 4,
@@ -161,13 +178,18 @@ window.ROMA_CATALOG = [
       heart: ["Manga", "Lavanda", "Pimenta Preta", "Patchouli"],
       base: ["Baunilha", "Âmbar", "Vetiver", "Madeira de Teca"]
     },
-    tags: ["manga", "baunilha", "ambar", "lavanda", "versatil", "nicho"]
+    tags: ["manga", "baunilha", "ambar", "lavanda", "versatil", "nicho"],
+    videos: [
+      { title: "Gisada Ambassador — Perfume de Luxo", src: "assets/reels/gisada-ambassador-1.mp4", poster: "assets/reels/gisada-ambassador-1.jpg" },
+      { title: "Top 4 favoritos da Gisada", src: "assets/reels/gisada-ambassador-2.mp4", poster: "assets/reels/gisada-ambassador-2.jpg" },
+      { title: "Abrindo perfumes de nicho da Suíça", src: "assets/reels/gisada-suica-3.mp4", poster: "assets/reels/gisada-suica-3.jpg" }
+    ]
   },
   {
     id: "sospiro-dolce-melodia",
     name: "Sospiro Dolce Melodia",
     brand: "Sospiro",
-    origin: "Itália",
+    origin: "Turim · Itália",
     volume: "100 ml",
     concentration: "Eau de Parfum",
     category: "nicho",
@@ -178,8 +200,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/sospiro-dolce-melodia.webp",
     badge: "Nicho Feminino",
     featuredNicho: false,
+    runway: false,
     bestsellerRank: 9,
-    gender: "Feminino / Compartilhável",
     occasions: ["eventos", "dia", "noite"],
     climate: "Todas as estações",
     longevityScore: 5,
@@ -193,13 +215,17 @@ window.ROMA_CATALOG = [
       heart: ["Pera", "Groselha Preta", "Jasmim", "Rosa"],
       base: ["Baunilha", "Sândalo", "Almíscar Branco"]
     },
-    tags: ["rosa", "baunilha", "almiscar", "floral", "nicho"]
+    tags: ["rosa", "baunilha", "almiscar", "floral", "nicho"],
+    videos: [
+      { title: "Curadoria Feminina que rende elogios", src: "assets/videos/curadoria-feminina.mp4", poster: "assets/videos/curadoria-feminina.jpg" },
+      { title: "Casa Sospiro — Perfumes de Nicho", src: "assets/reels/nicho-curadoria-1.mp4", poster: "assets/reels/nicho-curadoria-1.jpg" }
+    ]
   },
   {
     id: "gisada-ambassador-intense",
     name: "Gisada Ambassador Intense",
     brand: "Gisada",
-    origin: "Suíça",
+    origin: "Zurique · Suíça",
     volume: "100 ml",
     concentration: "Eau de Parfum",
     category: "nicho",
@@ -210,8 +236,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/gisada-ambassador-intense.webp",
     badge: "Alta Fixação",
     featuredNicho: false,
+    runway: false,
     bestsellerRank: 11,
-    gender: "Masculino",
     occasions: ["noite", "eventos"],
     climate: "Noites e Clima Ameno",
     longevityScore: 5,
@@ -225,13 +251,17 @@ window.ROMA_CATALOG = [
       heart: ["Framboesa", "Caramelo", "Canela", "Cravo"],
       base: ["Fava Tonka", "Baunilha", "Couro", "Âmbar"]
     },
-    tags: ["especiarias", "baunilha", "ambar", "noite", "nicho"]
+    tags: ["especiarias", "baunilha", "ambar", "noite", "nicho"],
+    videos: [
+      { title: "Gisada Ambassador Intense na pele", src: "assets/reels/gisada-intense-1.mp4", poster: "assets/reels/gisada-intense-1.jpg" },
+      { title: "Top 4 favoritos da Gisada", src: "assets/reels/gisada-ambassador-2.mp4", poster: "assets/reels/gisada-ambassador-2.jpg" }
+    ]
   },
   {
     id: "amouroud-midnight-rose",
     name: "Amouroud Midnight Rose",
     brand: "Amouroud",
-    origin: "Estados Unidos",
+    origin: "Nova York · EUA",
     volume: "100 ml",
     concentration: "Eau de Parfum",
     category: "nicho",
@@ -242,8 +272,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/amouroud-midnight-rose.webp",
     badge: "Alta Perfumaria",
     featuredNicho: false,
+    runway: false,
     bestsellerRank: 12,
-    gender: "Compartilhável",
     occasions: ["noite", "eventos"],
     climate: "Noites e Outono/Inverno",
     longevityScore: 4,
@@ -257,7 +287,11 @@ window.ROMA_CATALOG = [
       heart: ["Rosa Vermelha", "Lírio", "Íris"],
       base: ["Oud", "Âmbar", "Ládano"]
     },
-    tags: ["rosa", "oud", "ambar", "floral", "nicho"]
+    tags: ["rosa", "oud", "ambar", "floral", "nicho"],
+    videos: [
+      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", poster: "assets/reels/nicho-curadoria-1.jpg" },
+      { title: "Curadoria Feminina & Compartilhável", src: "assets/videos/curadoria-feminina.mp4", poster: "assets/videos/curadoria-feminina.jpg" }
+    ]
   },
 
   // ================= ASSINATURA & EXCLUSIVOS =================
@@ -265,7 +299,7 @@ window.ROMA_CATALOG = [
     id: "montblanc-black-meisterstuck",
     name: "Montblanc Black Meisterstück",
     brand: "Montblanc",
-    origin: "França",
+    origin: "França · Privée",
     volume: "125 ml",
     concentration: "Eau de Parfum",
     category: "assinatura",
@@ -276,8 +310,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/montblanc-black-meisterstuck.webp",
     badge: "Coleção Privée",
     featuredNicho: false,
+    runway: true,
     bestsellerRank: 10,
-    gender: "Masculino",
     occasions: ["trabalho", "noite", "eventos"],
     climate: "Meia-estação e Noite",
     longevityScore: 4,
@@ -291,7 +325,11 @@ window.ROMA_CATALOG = [
       heart: ["Âmbar", "Especiarias Quentes", "Gengibre"],
       base: ["Vetiver", "Patchouli", "Madeiras Nobres"]
     },
-    tags: ["incenso", "ambar", "vetiver", "amadeirado", "assinatura"]
+    tags: ["incenso", "ambar", "vetiver", "amadeirado", "assinatura"],
+    videos: [
+      { title: "Black Meisterstück — Presença poderosa", src: "assets/reels/montblanc-black-1.mp4", poster: "assets/reels/montblanc-black-1.jpg" },
+      { title: "Montblanc Black Meisterstück na pele", src: "assets/reels/montblanc-black-2.mp4", poster: "assets/reels/montblanc-black-2.jpg" }
+    ]
   },
   {
     id: "swiss-arabian-patchouli-01",
@@ -308,8 +346,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/swiss-arabian-patchouli-01.webp",
     badge: "Extrait · Curadoria",
     featuredNicho: false,
+    runway: false,
     bestsellerRank: 8,
-    gender: "Compartilhável",
     occasions: ["noite", "eventos", "assinatura"],
     climate: "Meia-estação e Noite",
     longevityScore: 5,
@@ -323,7 +361,11 @@ window.ROMA_CATALOG = [
       heart: ["Figo", "Sândalo", "Flor de Laranjeira"],
       base: ["Patchouli", "Madeira de Cashmere", "Âmbar"]
     },
-    tags: ["patchouli", "especiarias", "amadeirado", "extrait", "oud"]
+    tags: ["patchouli", "especiarias", "amadeirado", "extrait", "oud"],
+    videos: [
+      { title: "Patchouli 01, Shaghaf & Leather", src: "assets/reels/swiss-patchouli-1.mp4", poster: "assets/reels/swiss-patchouli-1.jpg" },
+      { title: "Abrindo perfumes árabes de Nicho", src: "assets/reels/nicho-arabes-1.mp4", poster: "assets/reels/nicho-arabes-1.jpg" }
+    ]
   },
   {
     id: "felisa-opus-brasilis",
@@ -340,8 +382,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/felisa-opus-brasilis.webp",
     badge: "Nicho Autoral",
     featuredNicho: false,
+    runway: false,
     bestsellerRank: 15,
-    gender: "Compartilhável",
     occasions: ["assinatura", "eventos"],
     climate: "Todas as estações",
     longevityScore: 5,
@@ -355,7 +397,11 @@ window.ROMA_CATALOG = [
       heart: ["Madeiras Secas", "Especiarias Quentes"],
       base: ["Resinas Naturais", "Âmbar", "Vetiver"]
     },
-    tags: ["amadeirado", "ambar", "nicho", "autoral"]
+    tags: ["amadeirado", "ambar", "nicho", "autoral"],
+    videos: [
+      { title: "Perfumes de Nicho fora da curva", src: "assets/reels/nicho-curadoria-1.mp4", poster: "assets/reels/nicho-curadoria-1.jpg" },
+      { title: "Como chega sua encomenda", src: "assets/videos/unboxing-envio.mp4", poster: "assets/videos/unboxing-envio.jpg" }
+    ]
   },
   {
     id: "lpdo-hash-intense",
@@ -372,8 +418,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/lpdo-hash-intense.webp",
     badge: "Voltou ao Estoque",
     featuredNicho: false,
+    runway: true,
     bestsellerRank: 6,
-    gender: "Compartilhável",
     occasions: ["noite", "eventos", "assinatura"],
     climate: "Noites e Clima Ameno",
     longevityScore: 5,
@@ -387,7 +433,11 @@ window.ROMA_CATALOG = [
       heart: ["Resinas", "Tabaco", "Café Torrado"],
       base: ["Oud", "Madeiras Escuras", "Âmbar"]
     },
-    tags: ["oud", "incenso", "ambar", "noite", "intenso", "lpdo"]
+    tags: ["oud", "incenso", "ambar", "noite", "intenso", "lpdo"],
+    videos: [
+      { title: "LPDO Hash Intense — O mais falado", src: "assets/reels/lpdo-hash-1.mp4", poster: "assets/reels/lpdo-hash-1.jpg" },
+      { title: "Hash Intense na pele", src: "assets/reels/lpdo-hash-2.mp4", poster: "assets/reels/lpdo-hash-2.jpg" }
+    ]
   },
   {
     id: "mykonos-reflection",
@@ -404,8 +454,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/mykonos-reflection.webp",
     badge: "Extrait 100ml",
     featuredNicho: false,
+    runway: false,
     bestsellerRank: 13,
-    gender: "Compartilhável",
     occasions: ["dia", "trabalho", "assinatura"],
     climate: "Calor e Dia a Dia",
     longevityScore: 4,
@@ -419,7 +469,11 @@ window.ROMA_CATALOG = [
       heart: ["Néroli", "Jasmim", "Raiz de Íris"],
       base: ["Sândalo", "Cedro", "Almíscar Branco"]
     },
-    tags: ["bergamota", "fresco", "limpo", "dia", "extrait"]
+    tags: ["bergamota", "fresco", "limpo", "dia", "extrait"],
+    videos: [
+      { title: "Mykonos Reflection — Vale a pena?", src: "assets/reels/mykonos-reflection-1.mp4", poster: "assets/reels/mykonos-reflection-1.jpg" },
+      { title: "Mykonos Reflection — Impressões", src: "assets/reels/mykonos-reflection-2.mp4", poster: "assets/reels/mykonos-reflection-2.jpg" }
+    ]
   },
 
   // ================= PERFUMARIA ÁRABE BEST-SELLERS =================
@@ -438,8 +492,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/rayhaan-aquatica.webp",
     badge: "Nº 1 em Vendas",
     featuredNicho: false,
+    runway: true,
     bestsellerRank: 1,
-    gender: "Masculino",
     occasions: ["dia", "trabalho", "assinatura"],
     climate: "Calor Intenso e Verão",
     longevityScore: 4,
@@ -453,7 +507,11 @@ window.ROMA_CATALOG = [
       heart: ["Alecrim", "Sálvia", "Lavanda"],
       base: ["Âmbar Cinzento", "Cedro", "Almíscar"]
     },
-    tags: ["bergamota", "fresco", "verao", "dia", "arabe"]
+    tags: ["bergamota", "fresco", "verao", "dia", "arabe"],
+    videos: [
+      { title: "Rayhaan Aquatica na piscina", src: "assets/videos/rayhaan-aquatica.mp4", poster: "assets/videos/rayhaan-aquatica.jpg" },
+      { title: "4 Rayhaan pro calor e verão", src: "assets/reels/rayhaan-verao-1.mp4", poster: "assets/reels/rayhaan-verao-1.jpg" }
+    ]
   },
   {
     id: "rasasi-hawas-kobra",
@@ -470,8 +528,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/rasasi-hawas-kobra.webp",
     badge: "Hit da Casa Rasasi",
     featuredNicho: false,
+    runway: true,
     bestsellerRank: 3,
-    gender: "Masculino",
     occasions: ["dia", "assinatura", "noite"],
     climate: "Todas as estações",
     longevityScore: 4,
@@ -485,7 +543,11 @@ window.ROMA_CATALOG = [
       heart: ["Chá Preto", "Néroli", "Notas Aromáticas"],
       base: ["Ambroxan", "Madeiras Claras", "Almíscar"]
     },
-    tags: ["bergamota", "gengibre", "fresco", "versatil", "arabe"]
+    tags: ["bergamota", "gengibre", "fresco", "versatil", "arabe"],
+    videos: [
+      { title: "3 Rasasi Hawas que fixam na alma", src: "assets/reels/hawas-rasasi-1.mp4", poster: "assets/reels/hawas-rasasi-1.jpg" },
+      { title: "Os melhores Hawas da Rasasi", src: "assets/reels/hawas-rasasi-2.mp4", poster: "assets/reels/hawas-rasasi-2.jpg" }
+    ]
   },
   {
     id: "armaf-club-de-nuit-elite",
@@ -502,8 +564,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/armaf-club-de-nuit-elite.webp",
     badge: "Alta Projeção",
     featuredNicho: false,
+    runway: true,
     bestsellerRank: 4,
-    gender: "Masculino",
     occasions: ["assinatura", "eventos", "noite"],
     climate: "Todas as estações",
     longevityScore: 5,
@@ -517,7 +579,11 @@ window.ROMA_CATALOG = [
       heart: ["Bétula", "Jasmim", "Especiarias"],
       base: ["Ambroxan", "Almíscar", "Patchouli", "Baunilha"]
     },
-    tags: ["abacaxi", "bergamota", "amadeirado", "projecao", "arabe"]
+    tags: ["abacaxi", "bergamota", "amadeirado", "projecao", "arabe"],
+    videos: [
+      { title: "Armaf Club de Nuit Elite na pele", src: "assets/reels/armaf-cdn-elite-1.mp4", poster: "assets/reels/armaf-cdn-elite-1.jpg" },
+      { title: "Comparativo 3 Club de Nuit", src: "assets/reels/armaf-cdn-3.mp4", poster: "assets/reels/armaf-cdn-3.jpg" }
+    ]
   },
   {
     id: "french-avenue-liquid-brun",
@@ -534,8 +600,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/french-avenue-liquid-brun.webp",
     badge: "Desejado",
     featuredNicho: false,
+    runway: false,
     bestsellerRank: 7,
-    gender: "Masculino / Compartilhável",
     occasions: ["noite", "eventos"],
     climate: "Noites e Clima Ameno",
     longevityScore: 5,
@@ -549,7 +615,11 @@ window.ROMA_CATALOG = [
       heart: ["Baunilha Bourbon", "Elemi"],
       base: ["Pralinê", "Ambroxan", "Madeira Guaiac", "Almíscar"]
     },
-    tags: ["baunilha", "gourmand", "especiarias", "noite", "arabe"]
+    tags: ["baunilha", "gourmand", "especiarias", "noite", "arabe"],
+    videos: [
+      { title: "Abrindo perfumes árabes de Nicho", src: "assets/reels/nicho-arabes-1.mp4", poster: "assets/reels/nicho-arabes-1.jpg" },
+      { title: "3 frascos de destaque", src: "assets/videos/nicho-selecao.mp4", poster: "assets/videos/nicho-selecao.jpg" }
+    ]
   },
   {
     id: "avec-blu-portfino",
@@ -566,8 +636,8 @@ window.ROMA_CATALOG = [
     image: "assets/produtos/avec-blu-portfino.webp",
     badge: "Custo-Benefício",
     featuredNicho: false,
+    runway: false,
     bestsellerRank: 5,
-    gender: "Compartilhável",
     occasions: ["dia", "trabalho"],
     climate: "Calor e Dia a Dia",
     longevityScore: 3,
@@ -581,88 +651,50 @@ window.ROMA_CATALOG = [
       heart: ["Néroli", "Flor de Laranjeira", "Lavanda"],
       base: ["Âmbar Suave", "Almíscar Branco"]
     },
-    tags: ["bergamota", "fresco", "dia", "verao", "entrada"]
+    tags: ["bergamota", "fresco", "dia", "verao", "entrada"],
+    videos: [
+      { title: "AVEC Blu Portofino — Costa de Amalfi", src: "assets/videos/avec-portofino.mp4", poster: "assets/videos/avec-portofino.jpg" },
+      { title: "Apresentação oficial Blu Portofino", src: "assets/reels/avec-portofino-ig.mp4", poster: "assets/reels/avec-portofino-ig.jpg" }
+    ]
   }
 ];
 
-// Vídeos reais da Roma Aroma (formato vertical 9:16 shoppable)
-window.ROMA_VIDEOS = [
-  {
-    id: "vid-rayhaan",
-    title: "Rayhaan Aquatica no calor",
-    subtitle: "O campeão de vendas explicado na prática",
-    tag: "Mais Vendido",
-    duration: "1:46",
-    video: "assets/videos/rayhaan-aquatica.mp4",
-    poster: "assets/videos/rayhaan-aquatica.jpg",
-    productId: "rayhaan-aquatica"
-  },
-  {
-    id: "vid-unboxing",
-    title: "Como chega sua encomenda",
-    subtitle: "Caixa blindada saindo de Curitiba-PR",
-    tag: "Envio Segurado",
-    duration: "1:20",
-    video: "assets/videos/unboxing-envio.mp4",
-    poster: "assets/videos/unboxing-envio.jpg",
-    productId: "nishane-hacivat-100"
-  },
-  {
-    id: "vid-nicho",
-    title: "Frascos que chamam atenção",
-    subtitle: "Seleção de impacto para quem quer rastro",
-    tag: "Curadoria",
-    duration: "1:31",
-    video: "assets/videos/nicho-selecao.mp4",
-    poster: "assets/videos/nicho-selecao.jpg",
-    productId: "sospiro-vibrato"
-  },
-  {
-    id: "vid-avec",
-    title: "AVEC Blu Portofino",
-    subtitle: "Frescor da Costa Amalfitana pro dia a dia",
-    tag: "Dia a Dia",
-    duration: "0:55",
-    video: "assets/videos/avec-portofino.mp4",
-    poster: "assets/videos/avec-portofino.jpg",
-    productId: "avec-blu-portfino"
-  },
-  {
-    id: "vid-feminina",
-    title: "Escolhas que rendem elogios",
-    subtitle: "Notas elegantes para marcar presença",
-    tag: "Seleção",
-    duration: "1:17",
-    video: "assets/videos/curadoria-feminina.mp4",
-    poster: "assets/videos/curadoria-feminina.jpg",
-    productId: "sospiro-dolce-melodia"
-  }
+// Vitrine de Reels Reais em Autoplay na Home (100% correspondentes aos produtos)
+window.ROMA_HOME_REELS = [
+  { id: "hr-vibrato", title: "Sospiro Vibrato", sub: "\"Ele é o melhor\" — Nicho Italiano", tag: "Nicho", video: "assets/reels/sospiro-vibrato-1.mp4", poster: "assets/reels/sospiro-vibrato-1.jpg", productId: "sospiro-vibrato" },
+  { id: "hr-gisada", title: "Gisada Ambassador", sub: "Perfume de luxo suíço na pele", tag: "Nicho", video: "assets/reels/gisada-ambassador-1.mp4", poster: "assets/reels/gisada-ambassador-1.jpg", productId: "gisada-ambassador" },
+  { id: "hr-lpdo", title: "LPDO Hash Intense", sub: "Voltou ao estoque — assinatura italiana", tag: "Reposto", video: "assets/reels/lpdo-hash-1.mp4", poster: "assets/reels/lpdo-hash-1.jpg", productId: "lpdo-hash-intense" },
+  { id: "hr-rayhaan", title: "Rayhaan Aquatica", sub: "O campeão do calor brasileiro", tag: "Nº 1", video: "assets/videos/rayhaan-aquatica.mp4", poster: "assets/videos/rayhaan-aquatica.jpg", productId: "rayhaan-aquatica" },
+  { id: "hr-montblanc", title: "Black Meisterstück", sub: "Coleção Privée da Montblanc", tag: "Privée", video: "assets/reels/montblanc-black-1.mp4", poster: "assets/reels/montblanc-black-1.jpg", productId: "montblanc-black-meisterstuck" },
+  { id: "hr-armaf", title: "Club de Nuit Elite", sub: "Projeção intensa em 105ml", tag: "Árabe", video: "assets/reels/armaf-cdn-elite-1.mp4", poster: "assets/reels/armaf-cdn-elite-1.jpg", productId: "armaf-club-de-nuit-elite" },
+  { id: "hr-mykonos", title: "Mykonos Reflection", sub: "Extrait limpo que vale cada borrifada", tag: "Extrait", video: "assets/reels/mykonos-reflection-1.mp4", poster: "assets/reels/mykonos-reflection-1.jpg", productId: "mykonos-reflection" },
+  { id: "hr-swiss", title: "Swiss Arabian Patchouli 01", sub: "Nicho árabe em extrato concentrado", tag: "Extrait", video: "assets/reels/swiss-patchouli-1.mp4", poster: "assets/reels/swiss-patchouli-1.jpg", productId: "swiss-arabian-patchouli-01" }
 ];
 
-// Kits curados para elevar ticket médio e facilitar presente/experimentação
+// Kits curados
 window.ROMA_KITS = [
   {
     id: "kit-dupla-suica-italiana",
     tag: "Nicho + Assinatura",
     title: "Dupla Dia & Noite de Alta Perfumaria",
-    desc: "Gisada Ambassador (100ml) para assinatura versátil + LPDO Hash Intense (100ml) para noites marcantes, já com Amostra 2ml de Nicho inclusa.",
+    desc: "Gisada Ambassador (100ml) para assinatura versátil + LPDO Hash Intense (100ml) para noites marcantes, já com Amostra 2ml inclusa.",
     items: ["gisada-ambassador", "lpdo-hash-intense"],
-    bonus: "+ Amostra 2ml de Alta Perfumaria inclusa"
+    bonus: "Frete Grátis + Amostra 2ml de Alta Perfumaria"
   },
   {
     id: "kit-arabes-campea",
     tag: "Campeões de Venda",
     title: "Dupla Árabe Frescor & Presença",
-    desc: "Rayhaan Aquatica (Nº 1 da loja no calor) + Rasasi Hawas Kobra (versátil de alta fixação) — fecha Frete Grátis e entrega cobertura para o ano inteiro.",
+    desc: "Rayhaan Aquatica (Nº 1 da loja no calor) + Rasasi Hawas Kobra (alta fixação) — cobertura completa para o ano inteiro.",
     items: ["rayhaan-aquatica", "rasasi-hawas-kobra"],
-    bonus: "+ Frete Grátis + Amostra 2ml inclusa"
+    bonus: "Frete Grátis + Amostra 2ml inclusa"
   },
   {
     id: "kit-colecionador-nicho",
     tag: "Coleção Privée",
     title: "Ritual Completo Atelier Nicho",
-    desc: "Sospiro Vibrato (100ml) + Swiss Arabian Patchouli 01 Extrait (50ml): o frescor italiano de dia e o patchouli concentrado para eventos à noite.",
+    desc: "Sospiro Vibrato (100ml) + Swiss Arabian Patchouli 01 Extrait (50ml): frescor italiano de dia e patchouli concentrado à noite.",
     items: ["sospiro-vibrato", "swiss-arabian-patchouli-01"],
-    bonus: "+ Frete Grátis + Amostra 2ml Nishane inclusa"
+    bonus: "Frete Grátis + Amostra 2ml Nishane inclusa"
   }
 ];

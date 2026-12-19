@@ -1,67 +1,126 @@
 /* ==========================================================================
-   Roma Aroma Perfumaria — App v2 (Vídeos Reais Shoppable + Kits + Quiz v2 +
-   PDP v2 revisada pelo GPT/Gemini + Sacola com matemática transparente)
+   ROMA AROMA PERFUMARIA — DIGITAL FLAGSHIP v3 ENGINE
+   Unificado para index.html (Home + Passarela + Reels + Catálogo + Quiz) e
+   nicho.html (Experiência Imersiva Atelier Nicho em 4 capítulos de estúdio).
    ========================================================================== */
 
-(function () {
+(() => {
   const CATALOG = window.ROMA_CATALOG || [];
-  const VIDEOS = window.ROMA_VIDEOS || [];
+  const HOME_REELS = window.ROMA_HOME_REELS || [];
   const KITS = window.ROMA_KITS || [];
 
+  const PAGE = document.body.dataset.page || "home";
   const WHATSAPP_NUM = "5541991444177";
-  const FREE_SHIP_THRESHOLD = 399;
-  const FREE_SAMPLE_THRESHOLD = 499;
+  const PIX_DISCOUNT = 0.10;
+  const FREE_SHIP_THRESHOLD = 499;
   const MIN_INSTALLMENT = 125;
   const MAX_INSTALLMENTS = 6;
+
+  // ---------- Estado persistido (sincronizado entre index.html e nicho.html) ----------
+  const STORAGE_CART = "roma_v3_cart";
+  const STORAGE_COUPON = "roma_v3_coupon";
+  const STORAGE_COMPARE = "roma_v3_compare";
 
   const state = {
     category: "all",
     family: "all",
     search: "",
     sort: "featured",
-    compare: [],
-    cart: loadCart(),
-    coupon: null,
+    cart: loadJSON(STORAGE_CART, []),
+    coupon: localStorage.getItem(STORAGE_COUPON) || "",
+    compare: loadJSON(STORAGE_COMPARE, []),
     quizStep: 0,
-    quizAnswers: { recipient: null, occasion: null, family: null, tier: null }
+    quizAnswers: {},
+    chapterActive: {
+      sospiro: "sospiro-vibrato",
+      nishane: "nishane-hacivat-100",
+      gisada: "gisada-ambassador",
+      privee: "montblanc-black-meisterstuck"
+    }
   };
 
-  function loadCart() {
+  // Capítulos da página dedicada nicho.html
+  const NICHO_CHAPTERS = [
+    {
+      key: "sospiro",
+      id: "cap-sospiro",
+      num: "01",
+      house: "Casa Sospiro",
+      origin: "Turim · Itália",
+      alt: false,
+      ids: ["sospiro-vibrato", "sospiro-il-padrino", "sospiro-dolce-melodia"]
+    },
+    {
+      key: "nishane",
+      id: "cap-nishane",
+      num: "02",
+      house: "Casa Nishane",
+      origin: "Istambul · Turquia",
+      alt: true,
+      ids: ["nishane-hacivat-100", "nishane-hacivat-x"]
+    },
+    {
+      key: "gisada",
+      id: "cap-gisada",
+      num: "03",
+      house: "Casa Gisada",
+      origin: "Zurique · Suíça",
+      alt: false,
+      ids: ["gisada-ambassador", "gisada-ambassador-intense"]
+    },
+    {
+      key: "privee",
+      id: "cap-privee",
+      num: "04",
+      house: "Montblanc Privée & Amouroud",
+      origin: "França & Nova York",
+      alt: true,
+      ids: ["montblanc-black-meisterstuck", "amouroud-midnight-rose"]
+    }
+  ];
+
+  // ---------- Helpers ----------
+  function loadJSON(key, fallback) {
     try {
-      const raw = localStorage.getItem("roma_previa_cart_v2");
-      return raw ? JSON.parse(raw) : [];
+      const raw = localStorage.getItem(key);
+      return raw ? JSON.parse(raw) : fallback;
     } catch {
-      return [];
+      return fallback;
     }
   }
-
-  function saveCart() {
+  function saveState() {
     try {
-      localStorage.setItem("roma_previa_cart_v2", JSON.stringify(state.cart));
-    } catch {}
+      localStorage.setItem(STORAGE_CART, JSON.stringify(state.cart));
+      localStorage.setItem(STORAGE_COUPON, state.coupon || "");
+      localStorage.setItem(STORAGE_COMPARE, JSON.stringify(state.compare));
+    } catch { /* ignore storage quota errors */ }
   }
-
-  // ---------- Helpers financeiros ----------
-  const fmtBRL = (val) =>
-    Number(val || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-
-  const pixPrice = (price) => Math.round(price * 0.9 * 100) / 100;
-
+  function byId(id) {
+    return CATALOG.find((p) => p.id === id);
+  }
+  function brl(val) {
+    return val.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+  }
+  function pixPrice(price) {
+    return Math.round(price * (1 - PIX_DISCOUNT) * 100) / 100;
+  }
   function calcInstallments(total) {
-    if (total < MIN_INSTALLMENT * 2) {
-      return { count: 1, value: total, text: "à vista no cartão" };
-    }
-    const count = Math.min(MAX_INSTALLMENTS, Math.floor(total / MIN_INSTALLMENT));
-    const value = total / count;
-    return { count, value, text: `em até ${count}x de ${fmtBRL(value)} s/ juros` };
+    const count = Math.max(1, Math.min(MAX_INSTALLMENTS, Math.floor(total / MIN_INSTALLMENT)));
+    return { count, value: total / count };
   }
-
-  function pricePerMl(prod) {
-    const ml = parseInt(prod.volume, 10) || 100;
-    return pixPrice(prod.price) / ml;
+  function formatInstallmentText(total) {
+    const { count, value } = calcInstallments(total);
+    if (count <= 1) return `${brl(total)} no cartão à vista`;
+    return `${count}x de ${brl(value)} s/ juros`;
   }
-
-  function qualDots(score) {
+  function escapeHtml(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+  function renderDots(score) {
     let html = '<span class="qual-dots" aria-hidden="true">';
     for (let i = 1; i <= 5; i++) {
       html += `<span class="qual-dot ${i <= score ? "on" : ""}"></span>`;
@@ -69,393 +128,401 @@
     return html + "</span>";
   }
 
+  // ---------- Toast ----------
+  let toastTimer = null;
   function showToast(msg) {
     const el = document.getElementById("toast");
+    if (!el) return;
     el.textContent = msg;
     el.classList.add("show");
-    clearTimeout(showToast._t);
-    showToast._t = setTimeout(() => el.classList.remove("show"), 2600);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove("show"), 2800);
   }
 
-  // ---------- 1. Atelier Nicho (5 ícones com fundo champanhe + escala qualitativa) ----------
-  function renderNichoStrip() {
-    const container = document.getElementById("nichoStrip");
-    const items = CATALOG.filter((p) => p.featuredNicho);
-    container.innerHTML = items
-      .map((p) => {
-        const pix = pixPrice(p.price);
-        const inst = calcInstallments(p.price);
-        return `
-          <article class="nicho-card">
-            <div class="nicho-img-wrap" data-open-pdp="${p.id}">
-              <span class="nicho-origin">${p.origin}</span>
-              <img src="${p.image}" alt="${p.name} ${p.volume}" loading="lazy">
-            </div>
-            <div class="nicho-body">
-              <div class="nicho-brand">${p.brand} · ${p.volume}</div>
-              <h3 class="nicho-name" data-open-pdp="${p.id}">${p.name}</h3>
-              <p class="nicho-notes-mini">${p.sensoryLine}</p>
-              <div class="nicho-qual">
-                <span>Fixação: <strong>${p.longevityLabel.split(" ")[0]}</strong></span>
-                <span>Projeção: <strong>${p.projectionLabel}</strong></span>
-              </div>
-              <div class="nicho-price-box">
-                <div>
-                  <span class="price-pix-dark">${fmtBRL(pix)}</span>
-                  <span class="price-pix-tag">no Pix</span>
-                </div>
-                <span class="price-inst-dark">${fmtBRL(p.price)} ${inst.text}</span>
-                <div class="nicho-actions">
-                  <button type="button" class="btn btn-gold btn-sm" data-open-pdp="${p.id}">Conhecer</button>
-                  <button type="button" class="btn btn-outline-light btn-sm" data-add-cart="${p.id}">+ Sacola</button>
-                </div>
-              </div>
-            </div>
-          </article>
-        `;
-      })
-      .join("");
+  // ---------- Scroll Hairline ----------
+  function initScrollLine() {
+    const line = document.getElementById("scrollLine");
+    if (!line) return;
+    const update = () => {
+      const h = document.documentElement.scrollHeight - window.innerHeight;
+      const pct = h > 0 ? Math.min(100, Math.max(0, (window.scrollY / h) * 100)) : 0;
+      line.style.width = `${pct}%`;
+    };
+    window.addEventListener("scroll", update, { passive: true });
+    update();
   }
 
-  // ---------- 2. Vídeos Reais Shoppable (Estilo Mawwal refinado) ----------
-  function renderVideos() {
-    const track = document.getElementById("videosTrack");
-    track.innerHTML = VIDEOS.map((v, idx) => {
-      const prod = CATALOG.find((p) => p.id === v.productId);
-      const featuredCls = idx === 2 ? "featured" : "";
+  // ---------- Autoplay Video Engine (True muted autoplay + IntersectionObserver) ----------
+  let videoObserver = null;
+
+  function tryPlayMuted(video) {
+    if (!video) return;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.playsInline = true;
+    video.setAttribute("muted", "");
+    video.setAttribute("playsinline", "");
+    const p = video.play();
+    if (p && typeof p.catch === "function") {
+      p.catch(() => {});
+    }
+  }
+
+  function observeAutoplayVideos(root = document) {
+    const videos = Array.from(root.querySelectorAll('video[data-autoplay="true"]'));
+    if (!videos.length) return;
+
+    if (!videoObserver && "IntersectionObserver" in window) {
+      videoObserver = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            const vid = entry.target;
+            if (entry.isIntersecting) {
+              tryPlayMuted(vid);
+            } else if (!vid.paused) {
+              vid.pause();
+            }
+          });
+        },
+        { threshold: 0.15 }
+      );
+    }
+
+    videos.forEach((v) => {
+      v.muted = true;
+      v.defaultMuted = true;
+      v.playsInline = true;
+      if (videoObserver) videoObserver.observe(v);
+      // Tenta iniciar imediatamente para vídeos já visíveis acima da dobra ou dentro de modais
+      tryPlayMuted(v);
+      v.addEventListener("loadeddata", () => {
+        const rect = v.getBoundingClientRect();
+        if (rect.bottom > 0 && rect.top < window.innerHeight) {
+          tryPlayMuted(v);
+        }
+      }, { once: true });
+    });
+  }
+
+  // ---------- ACT I: Gliding Runway (index.html) ----------
+  function renderRunway() {
+    const track = document.getElementById("runwayTrack");
+    if (!track) return;
+
+    const runwayItems = CATALOG.filter((p) => p.runway);
+    const makeCard = (p) => {
+      const vidCount = (p.videos || []).length;
       return `
-        <article class="video-card ${featuredCls}" data-open-video="${v.id}">
-          <div class="video-poster-wrap">
-            <span class="video-tag">${v.tag} · ${v.duration}</span>
-            <div class="video-play-circle" aria-hidden="true">
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
-            </div>
-            <img src="${v.poster}" alt="${v.title}" loading="lazy">
-            <div class="video-overlay-info">
-              <h3 class="video-title">${v.title}</h3>
-              <p class="video-sub">${v.subtitle}</p>
-              ${
-                prod
-                  ? `<div class="video-product-chip" data-open-pdp="${prod.id}">
-                      <img src="${prod.image}" alt="${prod.name}" loading="lazy">
-                      <div>
-                        <strong>${prod.name}</strong>
-                        <span>${fmtBRL(pixPrice(prod.price))} no Pix</span>
-                      </div>
-                    </div>`
-                  : ""
-              }
-            </div>
+        <article class="runway-item" data-open-pdp="${p.id}" role="button" tabindex="0" aria-label="Inspecionar ${escapeHtml(p.name)}">
+          <span class="runway-item-tag ${p.category === "nicho" ? "nicho" : ""}">${escapeHtml(p.badge)}</span>
+          <div class="runway-bottle-wrap">
+            <img src="${p.image}" alt="${escapeHtml(p.name)}" loading="eager">
           </div>
+          <div class="runway-brand">${escapeHtml(p.brand)} · ${escapeHtml(p.volume)}</div>
+          <h2 class="runway-name">${escapeHtml(p.name)}</h2>
+          <div class="runway-price">${brl(pixPrice(p.price))} no Pix</div>
+          <div class="runway-vid-hint">▶ ${vidCount} ${vidCount === 1 ? "vídeo real" : "vídeos reais"}</div>
         </article>
       `;
-    }).join("");
-  }
+    };
 
-  function openVideoModal(videoId) {
-    const v = VIDEOS.find((x) => x.id === videoId);
-    if (!v) return;
-    const prod = CATALOG.find((p) => p.id === v.productId);
+    // Duplicamos exatamente 1x para o loop CSS translateX(-50%) ser infinito e suave
+    const cardsHTML = runwayItems.map(makeCard).join("");
+    track.innerHTML = cardsHTML + cardsHTML;
 
-    closeAllModals();
-    document.getElementById("videoModalTitle").textContent = v.title;
-    document.getElementById("videoModalSub").textContent = `${v.subtitle} · @romaaroma.perfumaria`;
-
-    const player = document.getElementById("videoModalPlayer");
-    player.poster = v.poster;
-    player.src = v.video;
-    player.currentTime = 0;
-
-    const foot = document.getElementById("videoModalFoot");
-    if (prod) {
-      foot.innerHTML = `
-        <img src="${prod.image}" alt="${prod.name}">
-        <div>
-          <div style="font-size:13.5px; font-weight:600; color:#FAF7F2;">${prod.name}</div>
-          <div style="font-size:12px; color:#E4C578;">${fmtBRL(pixPrice(prod.price))} no Pix · ${prod.volume}</div>
-        </div>
-        <button type="button" class="btn btn-gold btn-sm" id="videoOpenProdBtn">Ver frasco</button>
-      `;
-      document.getElementById("videoOpenProdBtn").addEventListener("click", () => {
-        player.pause();
-        openProductModal(prod.id);
+    const pauseBtn = document.getElementById("runwayPause");
+    if (pauseBtn) {
+      pauseBtn.addEventListener("click", () => {
+        const paused = track.classList.toggle("paused");
+        pauseBtn.textContent = paused ? "▶" : "||";
+        pauseBtn.setAttribute("aria-label", paused ? "Retomar passarela" : "Pausar passarela");
       });
-    } else {
-      foot.innerHTML = "";
     }
-
-    document.getElementById("backdrop").classList.add("open");
-    document.getElementById("videoModal").classList.add("open");
-    player.play().catch(() => {});
   }
 
-  // ---------- 3. Kits & Duplas Curadas ----------
-  function renderKits() {
-    const grid = document.getElementById("kitsGrid");
-    grid.innerHTML = KITS.map((k) => {
-      const prods = k.items.map((id) => CATALOG.find((p) => p.id === id)).filter(Boolean);
-      const total = prods.reduce((s, p) => s + p.price, 0);
-      const pix = pixPrice(total);
-      const inst = calcInstallments(total);
+  // ---------- ACT III: Home Autoplay Reels Scroller (index.html) ----------
+  function renderHomeReels() {
+    const scroller = document.getElementById("reelsScroller");
+    if (!scroller) return;
+
+    scroller.innerHTML = HOME_REELS.map((r) => {
+      const prod = byId(r.productId);
+      if (!prod) return "";
       return `
-        <article class="kit-card">
-          <div class="kit-bottles">
-            <img src="${prods[0].image}" alt="${prods[0].name}" loading="lazy">
-            <span class="kit-plus">+</span>
-            <img src="${prods[1].image}" alt="${prods[1].name}" loading="lazy">
+        <article class="reel-card" data-play-video="${r.video}" data-video-title="${escapeHtml(r.title)}" data-video-product="${prod.id}" role="button" tabindex="0" aria-label="Assistir vídeo com som: ${escapeHtml(r.title)}">
+          <video autoplay muted loop playsinline preload="metadata" poster="${r.poster}" data-autoplay="true">
+            <source src="${r.video}" type="video/mp4">
+          </video>
+          <div class="reel-top-row">
+            <span class="reel-pill">${escapeHtml(r.tag)}</span>
+            <span class="reel-sound-badge" title="Toque para abrir com som">🔊</span>
           </div>
-          <span class="kit-tag">${k.tag}</span>
-          <h3>${k.title}</h3>
-          <p>${k.desc}</p>
-          <div class="kit-bonus">✓ ${k.bonus}</div>
-          <div class="kit-foot">
-            <div>
-              <div style="font-size:19px; font-weight:700; color:var(--ink);">${fmtBRL(pix)} <span style="font-size:11.5px; color:var(--wine);">no Pix</span></div>
-              <div style="font-size:12px; color:var(--ink-muted);">${fmtBRL(total)} ${inst.text}</div>
+          <div class="reel-bottom">
+            <h3 class="reel-title">${escapeHtml(r.title)}</h3>
+            <p class="reel-sub">${escapeHtml(r.sub)}</p>
+            <div class="reel-prod-chip" data-open-pdp="${prod.id}">
+              <img src="${prod.image}" alt="${escapeHtml(prod.name)}" loading="lazy">
+              <div>
+                <strong>${escapeHtml(prod.name)}</strong>
+                <span>${brl(pixPrice(prod.price))} no Pix · Ver ficha</span>
+              </div>
             </div>
-            <button type="button" class="btn btn-primary btn-sm" data-add-kit="${k.id}">Levar dupla</button>
           </div>
         </article>
       `;
     }).join("");
+
+    observeAutoplayVideos(scroller);
   }
 
-  function addKitToCart(kitId) {
-    const kit = KITS.find((k) => k.id === kitId);
-    if (!kit) return;
-    for (const pid of kit.items) {
-      const found = state.cart.find((i) => i.id === pid);
-      if (found) found.qty += 1;
-      else state.cart.push({ id: pid, qty: 1 });
-    }
-    saveCart();
-    renderCart();
-    openCart();
-    showToast(`${kit.title} adicionado à sacola.`);
-  }
-
-  // ---------- 4. Catálogo Completo ----------
-  function getFilteredProducts() {
-    let list = CATALOG.slice();
-    if (state.category !== "all") list = list.filter((p) => p.category === state.category);
-    if (state.family !== "all") list = list.filter((p) => p.family === state.family);
-
-    if (state.search.trim()) {
-      const q = state.search.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-      list = list.filter((p) => {
+  // ---------- ACT IV: Clean Editorial Catalog (index.html) ----------
+  function getFilteredCatalog() {
+    const q = state.search.trim().toLowerCase();
+    let list = CATALOG.filter((p) => {
+      if (state.category !== "all" && p.category !== state.category) return false;
+      if (state.family !== "all" && p.family !== state.family) return false;
+      if (q) {
         const hay = [
-          p.name, p.brand, p.origin, p.familyLabel, p.concentration, p.sensoryLine, p.story,
-          ...p.notes.top, ...p.notes.heart, ...p.notes.base, ...p.tags
-        ].join(" ").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-        return hay.includes(q);
+          p.name, p.brand, p.origin, p.familyLabel, p.sensoryLine,
+          ...(p.tags || []),
+          ...(p.notes?.top || []), ...(p.notes?.heart || []), ...(p.notes?.base || [])
+        ].join(" ").toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+
+    if (state.sort === "price-desc") {
+      list = [...list].sort((a, b) => b.price - a.price);
+    } else if (state.sort === "price-asc") {
+      list = [...list].sort((a, b) => a.price - b.price);
+    } else {
+      list = [...list].sort((a, b) => {
+        if (a.category === "nicho" && b.category !== "nicho") return -1;
+        if (b.category === "nicho" && a.category !== "nicho") return 1;
+        return a.bestsellerRank - b.bestsellerRank;
       });
     }
-
-    if (state.sort === "price-desc") list.sort((a, b) => b.price - a.price);
-    else if (state.sort === "price-asc") list.sort((a, b) => a.price - b.price);
-    else if (state.sort === "longevity") list.sort((a, b) => b.longevityScore - a.longevityScore);
-    else list.sort((a, b) => a.bestsellerRank - b.bestsellerRank);
-
     return list;
   }
 
   function renderCatalog() {
     const grid = document.getElementById("productGrid");
-    const countEl = document.getElementById("catalogCount");
-    const clearBtn = document.getElementById("clearFiltersBtn");
-    const items = getFilteredProducts();
+    if (!grid) return;
 
-    const hasFilter = state.category !== "all" || state.family !== "all" || state.search.trim() !== "";
-    clearBtn.style.display = hasFilter ? "inline-block" : "none";
-    countEl.textContent = items.length === 1 ? "Mostrando 1 fragrância" : `Mostrando ${items.length} fragrâncias`;
+    const list = getFilteredCatalog();
+    const counter = document.getElementById("catalogCounter");
+    if (counter) {
+      counter.textContent = `${list.length} ${list.length === 1 ? "fragrância" : "fragrâncias"}`;
+    }
 
-    if (!items.length) {
+    if (!list.length) {
       grid.innerHTML = `
-        <div style="grid-column:1/-1; text-align:center; padding:44px 16px; background:#fff; border:1px solid var(--line); border-radius:12px;">
-          <p style="font-family:var(--font-serif); font-size:26px; margin:0 0 8px;">Nenhuma fragrância encontrada com esses filtros</p>
-          <p style="color:var(--ink-muted); margin:0 0 18px;">Tente outra nota olfativa ou limpe os filtros para ver todo o catálogo.</p>
-          <button type="button" class="btn btn-primary btn-sm" id="resetEmptyFilters">Ver todos os perfumes</button>
+        <div style="grid-column:1/-1; text-align:center; padding:44px 16px; border:1px dashed var(--line); border-radius:12px;">
+          <p style="font-size:16px; margin-bottom:12px;">Nenhum perfume encontrado com esses filtros.</p>
+          <button class="btn btn-outline-dark btn-sm" type="button" id="resetFiltersBtn">Limpar filtros</button>
         </div>
       `;
-      document.getElementById("resetEmptyFilters")?.addEventListener("click", resetFilters);
+      const reset = document.getElementById("resetFiltersBtn");
+      if (reset) {
+        reset.addEventListener("click", () => {
+          state.category = "all";
+          state.family = "all";
+          state.search = "";
+          const s = document.getElementById("catalogSearch");
+          if (s) s.value = "";
+          syncFilterUI();
+          renderCatalog();
+        });
+      }
       return;
     }
 
-    grid.innerHTML = items
-      .map((p) => {
-        const pix = pixPrice(p.price);
-        const inst = calcInstallments(p.price);
-        const isComp = state.compare.includes(p.id);
-        const badgeCls = p.category === "nicho" ? "nicho" : p.badge === "Voltou ao Estoque" ? "wine" : "";
-        const notesPreview = [...p.notes.top.slice(0, 2), p.notes.base[0]];
-
-        return `
-          <article class="product-card">
-            <div class="product-media" data-open-pdp="${p.id}">
-              <span class="prod-badge ${badgeCls}">${p.badge}</span>
-              <button
-                type="button"
-                class="compare-toggle ${isComp ? "active" : ""}"
-                data-toggle-compare="${p.id}"
-                aria-label="Comparar ${p.name}"
-              >${isComp ? "✓ Comparando" : "+ Comparar"}</button>
-              <img src="${p.image}" alt="${p.name} ${p.volume}" loading="lazy">
+    grid.innerHTML = list.map((p) => {
+      const inCmp = state.compare.includes(p.id);
+      const vidCount = (p.videos || []).length;
+      const badgeClass = p.category === "nicho" ? "nicho" : (p.bestsellerRank <= 2 ? "wine" : "");
+      return `
+        <article class="product-card">
+          <div class="product-media" data-open-pdp="${p.id}" role="button" tabindex="0" aria-label="Ver detalhes de ${escapeHtml(p.name)}">
+            <span class="prod-badge ${badgeClass}">${escapeHtml(p.badge)}</span>
+            <img src="${p.image}" alt="${escapeHtml(p.name)}" loading="lazy">
+            <span class="prod-vid-count">▶ ${vidCount} ${vidCount === 1 ? "vídeo" : "vídeos"}</span>
+            <button class="compare-toggle ${inCmp ? "active" : ""}" type="button" data-toggle-compare="${p.id}">
+              ${inCmp ? "✓ Comparando" : "+ Comparar"}
+            </button>
+          </div>
+          <div class="prod-brand-row">
+            <span>${escapeHtml(p.brand)}</span>
+            <span>${escapeHtml(p.volume)}</span>
+          </div>
+          <h3 class="prod-title" data-open-pdp="${p.id}">${escapeHtml(p.name)}</h3>
+          <p class="prod-sub">${escapeHtml(p.familyLabel)} · ${escapeHtml(p.concentration)}</p>
+          <div class="prod-pricing">
+            <div class="price-pix-line">
+              <span class="price-main">${brl(pixPrice(p.price))}</span>
+              <span class="pix-label">no Pix (-10%)</span>
             </div>
-            <div class="product-body">
-              <div class="prod-brand-row">
-                <span>${p.brand}</span>
-                <span>${p.volume}</span>
-              </div>
-              <h3 class="prod-title" data-open-pdp="${p.id}">${p.name}</h3>
-              <p class="prod-sub">${p.concentration} · ${p.familyLabel}</p>
-              <div class="prod-notes-pills">
-                ${notesPreview.map((n) => `<span>${n}</span>`).join("")}
-              </div>
-              <div class="prod-pricing">
-                ${p.compareAt > p.price ? `<span class="price-compare">${fmtBRL(p.compareAt)}</span>` : ""}
-                <div class="price-pix-line">
-                  <span class="price-main">${fmtBRL(pix)}</span>
-                  <span class="pix-label">no Pix</span>
-                </div>
-                <div class="price-card-line">${fmtBRL(p.price)} ${inst.text}</div>
-                <div class="prod-actions">
-                  <button type="button" class="btn btn-primary btn-sm" data-add-cart="${p.id}">Adicionar</button>
-                  <button type="button" class="btn btn-soft btn-sm" data-open-pdp="${p.id}">Detalhes</button>
-                </div>
-              </div>
+            <div class="price-card-line">ou ${formatInstallmentText(p.price)}</div>
+            <div class="prod-actions">
+              <button class="btn btn-wine btn-sm" type="button" data-add-cart="${p.id}">Adicionar</button>
+              <button class="btn btn-soft btn-sm" type="button" data-open-pdp="${p.id}">Ver vídeos</button>
             </div>
-          </article>
-        `;
-      })
-      .join("");
-  }
-
-  function resetFilters() {
-    state.category = "all";
-    state.family = "all";
-    state.search = "";
-    document.getElementById("searchInput").value = "";
-    syncFilterUI();
-    renderCatalog();
+          </div>
+        </article>
+      `;
+    }).join("");
   }
 
   function syncFilterUI() {
-    document.querySelectorAll("#catTabs .cat-tab").forEach((b) => {
+    document.querySelectorAll(".cat-tab").forEach((b) => {
       b.classList.toggle("active", b.dataset.cat === state.category);
     });
-    document.querySelectorAll("#notesBar .note-card").forEach((b) => {
-      b.classList.toggle("active", b.dataset.family === state.family && state.family !== "all");
+    document.querySelectorAll(".fam-pill").forEach((b) => {
+      b.classList.toggle("active", b.dataset.family === state.family);
     });
   }
 
-  // ---------- 5. Consultor Olfativo v2 (Começa com "Para mim" / "Para presentear") ----------
+  // ---------- Kits (index.html) ----------
+  function renderKits() {
+    const grid = document.getElementById("kitsGrid");
+    if (!grid) return;
+
+    grid.innerHTML = KITS.map((k) => {
+      const items = k.items.map(byId).filter(Boolean);
+      const total = items.reduce((s, p) => s + p.price, 0);
+      return `
+        <article class="kit-card">
+          <span class="kicker wine" style="margin-bottom:0;">${escapeHtml(k.tag)}</span>
+          <div class="kit-bottles">
+            <img src="${items[0].image}" alt="${escapeHtml(items[0].name)}" loading="lazy">
+            <span class="kit-plus">+</span>
+            <img src="${items[1].image}" alt="${escapeHtml(items[1].name)}" loading="lazy">
+          </div>
+          <h3>${escapeHtml(k.title)}</h3>
+          <p>${escapeHtml(k.desc)}</p>
+          <div class="kit-bonus">✦ ${escapeHtml(k.bonus)}</div>
+          <div class="kit-foot">
+            <div>
+              <strong style="font-size:20px; display:block;">${brl(pixPrice(total))} <small style="font-size:11px; color:var(--wine);">Pix</small></strong>
+              <span style="font-size:11.5px; color:var(--ink-muted);">${formatInstallmentText(total)}</span>
+            </div>
+            <button class="btn btn-wine btn-sm" type="button" data-add-kit="${k.id}">Levar dupla</button>
+          </div>
+        </article>
+      `;
+    }).join("");
+  }
+
+  // ---------- Quiz 4 Passos (index.html) ----------
   const QUIZ_STEPS = [
     {
       key: "recipient",
-      title: "Para quem é a fragrância?",
-      hint: "Isso ajusta o perfil de risco e aceitação das nossas recomendações.",
+      question: "Para quem é o perfume?",
+      hint: "Começamos definindo se você busca uso próprio ou presente sem erro.",
       options: [
-        { val: "self", title: "Para mim", desc: "Quero descobrir minha próxima assinatura pessoal" },
-        { val: "gift", title: "Para presentear", desc: "Quero um perfume marcante, elegante e fácil de acertar" }
+        { val: "self-masc", title: "Para mim (perfil masculino / compartilhável)", desc: "Quero uma assinatura que combine comigo." },
+        { val: "self-fem", title: "Para mim (perfil feminino / compartilhável)", desc: "Busco elegância, rastro e elogios." },
+        { val: "gift", title: "Presente marcante", desc: "Frasco bonito e alta chance de agradar." },
+        { val: "collector", title: "Colecionador de Alta Perfumaria", desc: "Quero nicho raro ou concentração Extrait." }
       ]
     },
     {
       key: "occasion",
-      title: "Em qual momento ele será mais usado?",
-      hint: "Calibramos o frescor e a projeção para o clima brasileiro.",
+      question: "Em qual momento você mais vai usar?",
+      hint: "Ajustamos projeção e frescor ao seu dia a dia.",
       options: [
-        { val: "dia", title: "Dia a dia & Calor", desc: "Escritório, sol, frescor elegante que nunca enjoa" },
-        { val: "assinatura", title: "Assinatura Versátil", desc: "Um perfume marcante para qualquer hora" },
-        { val: "noite", title: "Noite & Encontros", desc: "Quente, envolvente e memorável" },
-        { val: "eventos", title: "Eventos Especiais", desc: "Alta presença para ocasiões inesquecíveis" }
+        { val: "dia", title: "Calor, dia a dia e trabalho", desc: "Fresco, limpo e confortável mesmo no sol." },
+        { val: "assinatura", title: "Assinatura versátil (qualquer hora)", desc: "Um único frasco que vai bem sempre." },
+        { val: "noite", title: "Noites, jantares e encontros", desc: "Quente, envolvente e marcante." },
+        { val: "eventos", title: "Casamentos e eventos especiais", desc: "Presença sofisticada de longa duração." }
       ]
     },
     {
       key: "family",
-      title: "Qual família olfativa mais agrada?",
-      hint: "Escolha o caminho sensorial mais próximo do gosto desejado.",
+      question: "Qual estilo de cheiro te atrai mais?",
+      hint: "Não precisa saber termos técnicos — escolha pela sensação.",
       options: [
-        { val: "citrico", title: "Cítrico, Fresco & Limpo", desc: "Toranja, bergamota, gengibre e notas marinhas" },
-        { val: "amadeirado", title: "Amadeirado & Chipre Nobre", desc: "Abacaxi, cedro, patchouli e musgo" },
-        { val: "ambar", title: "Âmbar, Rum & Especiarias", desc: "Quente, incensado, licoroso e marcante" },
-        { val: "gourmand", title: "Baunilha ou Floral de Luxo", desc: "Baunilha Bourbon, pralinê, rosa ou almíscar" }
+        { val: "citrico", title: "Cítrico, fresco e limpo", desc: "Toranja, bergamota, brisa marinha e gengibre." },
+        { val: "amadeirado", title: "Amadeirado nobre e elegante", desc: "Abacaxi, musgo, cedro, patchouli e madeiras." },
+        { val: "ambar", title: "Quente, especiado e sensual", desc: "Âmbar, incenso, rum, cardamomo e baunilha." },
+        { val: "floral", title: "Floral sofisticado ou Gourmand", desc: "Rosa aveludada, baunilha Bourbon ou pralinê." }
       ]
     },
     {
-      key: "tier",
-      title: "Qual faixa de curadoria faz mais sentido?",
-      hint: "Desde fenômenos árabes até casas europeias de alta perfumaria.",
+      key: "budget",
+      question: "Qual faixa de investimento faz sentido hoje?",
+      hint: "Mostramos o melhor custo-benefício ou o ápice de nicho dentro da sua faixa.",
       options: [
-        { val: "nicho", title: "Alta Perfumaria & Nicho", desc: "Sospiro, Nishane, Gisada, Amouroud (R$ 849 a R$ 1.890)" },
-        { val: "assinatura", title: "Assinatura & Extrait", desc: "LPDO, Swiss Arabian, Mykonos, Montblanc (R$ 259 a R$ 995)" },
-        { val: "arabes", title: "Perfumaria Árabe", desc: "Rayhaan, Rasasi, Armaf, French Avenue, AVEC (R$ 89 a R$ 399)" },
-        { val: "any", title: "Me mostre o melhor match geral", desc: "Cruzar todo o catálogo pela maior afinidade" }
+        { val: "entrada", title: "Até R$ 350", desc: "Best-sellers árabes e descobertas de alto impacto." },
+        { val: "inter", title: "Entre R$ 350 e R$ 1.000", desc: "Extrait, Gisada, Montblanc Privée e Amouroud." },
+        { val: "nicho", title: "Alta Perfumaria (acima de R$ 1.000)", desc: "Sospiro e Nishane com amostra 2ml inclusa." },
+        { val: "any", title: "Me mostre o melhor encaixe", desc: "Priorize o cheiro certo independente do valor." }
       ]
     }
   ];
 
-  function computeQuizMatches() {
-    const { recipient, occasion, family, tier } = state.quizAnswers;
-    return CATALOG.map((p) => {
-      let score = 54;
-      if (p.occasions.includes(occasion)) score += 18;
-      if (p.family === family || (family === "gourmand" && (p.family === "floral" || p.family === "gourmand"))) score += 18;
-      if (tier === "any" || p.category === tier) score += 8;
-      if (recipient === "gift" && p.bestsellerRank <= 5) score += 4;
-      return { product: p, score: Math.min(99, score) };
-    })
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 3);
+  function scoreQuizProduct(p) {
+    let score = 62;
+    const ans = state.quizAnswers;
+    if (ans.occasion && (p.occasions || []).includes(ans.occasion)) score += 14;
+    if (ans.family) {
+      if (p.family === ans.family) score += 16;
+      else if (ans.family === "floral" && p.family === "gourmand") score += 14;
+    }
+    if (ans.recipient === "collector" && p.category === "nicho") score += 12;
+    if (ans.recipient === "self-fem" && (p.family === "floral" || p.id === "sospiro-vibrato" || p.id === "mykonos-reflection")) score += 10;
+    if (ans.budget === "entrada" && p.price <= 360) score += 14;
+    if (ans.budget === "inter" && p.price > 350 && p.price <= 1050) score += 14;
+    if (ans.budget === "nicho" && p.price > 1000) score += 16;
+    return Math.min(99, score);
   }
 
   function renderQuiz() {
     const box = document.getElementById("quizContainer");
+    if (!box) return;
 
-    if (state.quizStep >= QUIZ_STEPS.length) {
-      const matches = computeQuizMatches();
-      const giftNote =
-        state.quizAnswers.recipient === "gift"
-          ? "Priorizamos fragrâncias de altíssima aceitação e apresentação impecável para presente."
-          : "Seleção real do estoque da Roma Aroma alinhada ao seu gosto e ocasião.";
+    const totalSteps = QUIZ_STEPS.length;
+    if (state.quizStep >= totalSteps) {
+      const ranked = [...CATALOG]
+        .map((p) => ({ p, score: scoreQuizProduct(p) }))
+        .sort((a, b) => b.score - a.score)
+        .slice(0, 3);
+
       box.innerHTML = `
         <div class="quiz-progress">
-          <div class="quiz-steps">${QUIZ_STEPS.map(() => `<span class="quiz-step-dot active"></span>`).join("")}</div>
-          <span class="quiz-step-label">Curadoria pronta</span>
+          <div class="quiz-steps">${QUIZ_STEPS.map(() => '<span class="quiz-step-dot active"></span>').join("")}</div>
+          <span class="quiz-step-label">Resultado Pronto</span>
         </div>
-        <h3 class="quiz-question">Os 3 frascos ideais para você</h3>
-        <p class="quiz-hint">${giftNote}</p>
+        <h3 class="quiz-question">Seus 3 melhores encaixes na Roma Aroma</h3>
+        <p class="quiz-hint">Clique em qualquer opção para assistir aos vídeos reais daquele frasco ou adicionar direto à sacola.</p>
         <div class="quiz-results">
-          ${matches
-            .map(({ product: p, score }) => `
-              <div class="quiz-match-row">
-                <img src="${p.image}" alt="${p.name}">
-                <div>
-                  <span class="match-score">${score}% de afinidade</span>
-                  <h4>${p.name}</h4>
-                  <p>${p.sensoryLine.slice(0, 86)}… · <strong>${fmtBRL(pixPrice(p.price))} no Pix</strong></p>
-                </div>
-                <button type="button" class="btn btn-primary btn-sm" data-open-pdp="${p.id}">Conhecer</button>
+          ${ranked.map(({ p, score }) => `
+            <div class="quiz-match-row">
+              <img src="${p.image}" alt="${escapeHtml(p.name)}">
+              <div>
+                <span class="match-score">${score}% de afinidade · ${(p.videos || []).length} vídeos</span>
+                <h4>${escapeHtml(p.name)}</h4>
+                <p>${escapeHtml(p.sensoryLine)}</p>
+                <p style="color:var(--wine); font-weight:700; margin-top:4px;">${brl(pixPrice(p.price))} no Pix · ${formatInstallmentText(p.price)}</p>
               </div>
-            `)
-            .join("")}
+              <div style="display:flex; flex-direction:column; gap:6px;">
+                <button class="btn btn-wine btn-sm" type="button" data-add-cart="${p.id}">Adicionar</button>
+                <button class="btn btn-soft btn-sm" type="button" data-open-pdp="${p.id}">Ver vídeos</button>
+              </div>
+            </div>
+          `).join("")}
         </div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap;">
-          <button type="button" class="btn btn-soft btn-sm" id="restartQuizBtn">Refazer consultoria</button>
-          <button type="button" class="btn btn-outline btn-sm" id="compareQuizMatchesBtn">Comparar esses 3 lado a lado</button>
-        </div>
+        <button class="btn btn-outline-dark btn-sm" type="button" id="restartQuizBtn">Refazer consultoria</button>
       `;
-
-      document.getElementById("restartQuizBtn").addEventListener("click", () => {
-        state.quizStep = 0;
-        state.quizAnswers = { recipient: null, occasion: null, family: null, tier: null };
-        renderQuiz();
-      });
-
-      document.getElementById("compareQuizMatchesBtn").addEventListener("click", () => {
-        state.compare = matches.map((m) => m.product.id);
-        updateCompareUI();
-        openCompareModal();
-      });
+      const restart = document.getElementById("restartQuizBtn");
+      if (restart) {
+        restart.addEventListener("click", () => {
+          state.quizStep = 0;
+          state.quizAnswers = {};
+          renderQuiz();
+        });
+      }
       return;
     }
 
@@ -465,641 +532,757 @@
         <div class="quiz-steps">
           ${QUIZ_STEPS.map((_, idx) => `<span class="quiz-step-dot ${idx <= state.quizStep ? "active" : ""}"></span>`).join("")}
         </div>
-        <span class="quiz-step-label">Passo ${state.quizStep + 1} de ${QUIZ_STEPS.length}</span>
+        <span class="quiz-step-label">Passo ${state.quizStep + 1} de ${totalSteps}</span>
       </div>
-      <h3 class="quiz-question">${step.title}</h3>
-      <p class="quiz-hint">${step.hint}</p>
+      <h3 class="quiz-question">${escapeHtml(step.question)}</h3>
+      <p class="quiz-hint">${escapeHtml(step.hint)}</p>
       <div class="quiz-options">
-        ${step.options
-          .map(
-            (o) => `
-          <button type="button" class="quiz-opt ${state.quizAnswers[step.key] === o.val ? "selected" : ""}" data-quiz-val="${o.val}">
-            <strong>${o.title}</strong>
-            <span>${o.desc}</span>
+        ${step.options.map((o) => `
+          <button class="quiz-opt ${state.quizAnswers[step.key] === o.val ? "selected" : ""}" type="button" data-quiz-opt="${o.val}">
+            <strong>${escapeHtml(o.title)}</strong>
+            <span>${escapeHtml(o.desc)}</span>
           </button>
-        `
-          )
-          .join("")}
+        `).join("")}
       </div>
-      <div>
-        ${
-          state.quizStep > 0
-            ? `<button type="button" class="btn btn-soft btn-sm" id="quizPrevBtn">← Voltar</button>`
-            : `<span style="font-size:12px; color:var(--ink-muted);">Leva menos de 30 segundos</span>`
-        }
-      </div>
+      ${state.quizStep > 0 ? '<button class="btn btn-soft btn-sm" type="button" id="prevQuizBtn">← Voltar</button>' : ""}
     `;
 
-    box.querySelectorAll("[data-quiz-val]").forEach((btn) => {
+    box.querySelectorAll("[data-quiz-opt]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        state.quizAnswers[step.key] = btn.dataset.quizVal;
+        state.quizAnswers[step.key] = btn.dataset.quizOpt;
         state.quizStep += 1;
         renderQuiz();
       });
     });
-
-    document.getElementById("quizPrevBtn")?.addEventListener("click", () => {
-      state.quizStep = Math.max(0, state.quizStep - 1);
-      renderQuiz();
-    });
+    const prev = document.getElementById("prevQuizBtn");
+    if (prev) {
+      prev.addEventListener("click", () => {
+        state.quizStep = Math.max(0, state.quizStep - 1);
+        renderQuiz();
+      });
+    }
   }
 
-  // ---------- 6. Modal de Produto (PDP v2 revisada pelo GPT + Gemini) ----------
-  function openProductModal(id) {
-    const p = CATALOG.find((x) => x.id === id);
+  // ---------- NICHO.HTML: Full-Width Dark Studio Chapter Panels ----------
+  function renderNichoChapters() {
+    const container = document.getElementById("nichoChapters");
+    if (!container) return;
+
+    container.innerHTML = NICHO_CHAPTERS.map((ch) => {
+      const activeId = state.chapterActive[ch.key] || ch.ids[0];
+      const p = byId(activeId) || byId(ch.ids[0]);
+      if (!p) return "";
+      const firstVid = (p.videos || [])[0];
+      const vidCount = (p.videos || []).length;
+      const inCmp = state.compare.includes(p.id);
+
+      return `
+        <section class="house-chapter ${ch.alt ? "alt" : ""}" id="${ch.id}">
+          <div class="container">
+            <div class="chapter-grid">
+              <div class="chapter-visual-stack">
+                <div class="chapter-bottle-stage" data-open-pdp="${p.id}" role="button" tabindex="0" aria-label="Abrir ficha de ${escapeHtml(p.name)}">
+                  <span class="prod-badge nicho">${escapeHtml(p.badge)}</span>
+                  <img src="${p.image}" alt="${escapeHtml(p.name)}" loading="lazy">
+                </div>
+                ${firstVid ? `
+                  <div class="chapter-reel-stage" data-play-video="${firstVid.src}" data-video-title="${escapeHtml(firstVid.title)}" data-video-product="${p.id}" role="button" tabindex="0" aria-label="Assistir vídeo com som: ${escapeHtml(firstVid.title)}">
+                    <video autoplay muted loop playsinline preload="metadata" poster="${firstVid.poster}" data-autoplay="true">
+                      <source src="${firstVid.src}" type="video/mp4">
+                    </video>
+                    <div class="chapter-reel-cap">
+                      <span><strong>${escapeHtml(firstVid.title)}</strong></span>
+                      <span>🔊</span>
+                    </div>
+                  </div>
+                ` : ""}
+              </div>
+
+              <div>
+                <div class="chapter-head-meta">
+                  <span class="chapter-num">${ch.num}</span>
+                  <span class="chapter-origin">${escapeHtml(ch.house)} · ${escapeHtml(ch.origin)}</span>
+                </div>
+
+                <div class="variant-switcher" role="tablist" aria-label="Escolher perfume da ${escapeHtml(ch.house)}">
+                  ${ch.ids.map((id) => {
+                    const item = byId(id);
+                    if (!item) return "";
+                    return `
+                      <button class="var-btn ${item.id === p.id ? "active" : ""}" type="button" data-chapter="${ch.key}" data-variant="${item.id}">
+                        ${escapeHtml(item.name.replace(item.brand, "").trim() || item.name)} · ${escapeHtml(item.volume)}
+                      </button>
+                    `;
+                  }).join("")}
+                </div>
+
+                <h2 class="chapter-title">${escapeHtml(p.name)}</h2>
+                <p class="chapter-story">${escapeHtml(p.story)}</p>
+
+                <div class="chapter-sensory">
+                  <strong>Na pele:</strong> ${escapeHtml(p.sensoryLine)}
+                </div>
+
+                <div class="chapter-qual-row">
+                  <span>Fixação: <strong>${escapeHtml(p.longevityLabel)}</strong></span>
+                  <span>Projeção: <strong>${escapeHtml(p.projectionLabel)}</strong></span>
+                  <span>Clima: <strong>${escapeHtml(p.climate)}</strong></span>
+                </div>
+
+                <div class="dark-pyramid">
+                  <div class="dark-pyramid-row"><strong>Topo</strong><span>${escapeHtml(p.notes.top.join(", "))}</span></div>
+                  <div class="dark-pyramid-row"><strong>Coração</strong><span>${escapeHtml(p.notes.heart.join(", "))}</span></div>
+                  <div class="dark-pyramid-row"><strong>Fundo</strong><span>${escapeHtml(p.notes.base.join(", "))}</span></div>
+                </div>
+
+                <div class="chapter-sample-pill">
+                  ✦ Amostra 2ml inclusa · Teste na pele antes de romper o lacre do frasco
+                </div>
+
+                <div class="chapter-price-bar">
+                  <div>
+                    <div class="chapter-price-pix">${brl(pixPrice(p.price))} <small>no Pix (-10%)</small></div>
+                    <div class="chapter-price-card">ou ${formatInstallmentText(p.price)} · Frete Grátis Segurado</div>
+                  </div>
+                  <div class="chapter-actions">
+                    <button class="btn btn-gold" type="button" data-add-cart="${p.id}">Adicionar à sacola</button>
+                    <button class="btn btn-outline-light btn-sm" type="button" data-open-pdp="${p.id}">
+                      Ver todos os vídeos (${vidCount})
+                    </button>
+                    <button class="btn btn-outline-light btn-sm" type="button" data-toggle-compare="${p.id}">
+                      ${inCmp ? "✓ Comparando" : "+ Comparar"}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }).join("");
+
+    observeAutoplayVideos(container);
+  }
+
+  // ---------- PDP Modal (Vídeos Reais Específicos do Produto em Autoplay!) ----------
+  function openPDP(productId) {
+    const p = byId(productId);
     if (!p) return;
+    closeAllModals(false);
+
+    const modal = document.getElementById("productModal");
+    const body = document.getElementById("productModalBody");
+    const backdrop = document.getElementById("backdrop");
+    if (!modal || !body) return;
 
     const pix = pixPrice(p.price);
-    const savings = p.price - pix;
-    const inst = calcInstallments(p.price);
-    const sampleEarned = p.price >= FREE_SAMPLE_THRESHOLD;
-    const sampleText = sampleEarned
-      ? "✓ Este frasco já libera Frete Grátis + Amostra 2ml de Alta Perfumaria."
-      : `Adicione mais ${fmtBRL(FREE_SAMPLE_THRESHOLD - p.price)} na sacola para ganhar Amostra 2ml de Alta Perfumaria.`;
+    const saving = p.price - pix;
+    const isNicho = p.price >= 800;
+    const vids = p.videos || [];
 
-    const wppMsg = encodeURIComponent(
-      `Olá! Estava vendo o ${p.name} (${p.volume}) na Roma Aroma e gostaria de tirar uma dúvida com um especialista antes de fechar.`
-    );
-
-    // 3 vídeos reais para a mini-faixa da PDP (priorizando vídeo do produto se existir)
-    const pdpVids = [
-      ...VIDEOS.filter((v) => v.productId === p.id),
-      ...VIDEOS.filter((v) => v.productId !== p.id)
-    ].slice(0, 3);
-
-    const content = document.getElementById("pdpContent");
-    content.innerHTML = `
-      <div class="pdp-visual-col">
-        <div class="pdp-visual">
-          <img src="${p.image}" alt="${p.name}">
-          <span class="pdp-zoom-hint">Passe o mouse para ampliar</span>
-        </div>
-
-        <div class="pdp-qual-card">
-          <div class="qual-row">
-            <span>Fixação na pele</span>
-            <div><strong>${p.longevityLabel}</strong>${qualDots(p.longevityScore)}</div>
+    body.innerHTML = `
+      <div class="pdp-grid">
+        <div class="pdp-visual-col">
+          <div class="pdp-visual">
+            <span class="prod-badge ${p.category === "nicho" ? "nicho" : "wine"}">${escapeHtml(p.badge)}</span>
+            <img src="${p.image}" alt="${escapeHtml(p.name)}">
           </div>
-          <div class="qual-row">
-            <span>Projeção</span>
-            <div><strong>${p.projectionLabel}</strong>${qualDots(p.projectionScore)}</div>
-          </div>
-          <div class="qual-row">
-            <span>Clima ideal</span>
-            <strong>${p.climate}</strong>
-          </div>
-        </div>
 
-        <div class="pdp-mini-videos">
-          <div class="pdp-mini-videos-title">Vídeos reais &amp; embalagem da Roma Aroma</div>
-          <div class="pdp-mini-videos-grid">
-            ${pdpVids
-              .map(
-                (v) => `
-              <div class="pdp-mini-vid" data-open-video="${v.id}" title="${v.title}">
-                <img src="${v.poster}" alt="${v.title}" loading="lazy">
+          <div class="pdp-qual-card">
+            <div class="qual-row">
+              <span>Fixação</span>
+              <strong>${escapeHtml(p.longevityLabel)} ${renderDots(p.longevityScore)}</strong>
+            </div>
+            <div class="qual-row">
+              <span>Projeção</span>
+              <strong>${escapeHtml(p.projectionLabel)} ${renderDots(p.projectionScore)}</strong>
+            </div>
+            <div class="qual-row">
+              <span>Melhor clima</span>
+              <strong>${escapeHtml(p.climate)}</strong>
+            </div>
+          </div>
+
+          ${vids.length ? `
+            <div>
+              <div class="pdp-reels-title">Vídeos reais deste perfume (${vids.length}) · Toque para som</div>
+              <div class="pdp-reels-grid">
+                ${vids.map((v) => `
+                  <div class="pdp-reel-tile" data-play-video="${v.src}" data-video-title="${escapeHtml(v.title)}" data-video-product="${p.id}" role="button" tabindex="0" aria-label="Assistir ${escapeHtml(v.title)} com som">
+                    <video autoplay muted loop playsinline preload="metadata" poster="${v.poster}" data-autoplay="true">
+                      <source src="${v.src}" type="video/mp4">
+                    </video>
+                    <div class="pdp-reel-tile-cap">${escapeHtml(v.title)}</div>
+                  </div>
+                `).join("")}
               </div>
-            `
-              )
-              .join("")}
-          </div>
+            </div>
+          ` : ""}
         </div>
-      </div>
 
-      <div class="pdp-info">
-        <div class="section-kicker">${p.brand} · ${p.origin} · ${p.volume} · ${p.concentration}</div>
-        <h2 id="pdpTitle">${p.name}</h2>
-        <p class="pdp-sensory"><strong>Na pele:</strong> ${p.sensoryLine}</p>
+        <div class="pdp-info">
+          <span class="kicker wine" style="margin-bottom:4px;">${escapeHtml(p.brand)} · ${escapeHtml(p.origin)} · ${escapeHtml(p.volume)} · ${escapeHtml(p.concentration)}</span>
+          <h2>${escapeHtml(p.name)}</h2>
+          <p class="pdp-sensory"><strong>Na pele:</strong> ${escapeHtml(p.sensoryLine)}</p>
 
-        <div class="pdp-price-card">
-          ${p.compareAt > p.price ? `<div class="price-compare">De ${fmtBRL(p.compareAt)}</div>` : ""}
+          <div class="pdp-price-card">
+            <div>
+              <span class="pdp-pix-big">${brl(pix)}</span>
+              <span class="pdp-savings">10% OFF no Pix (economize ${brl(saving)})</span>
+            </div>
+            <div class="pdp-installments">No cartão: <strong>${brl(p.price)}</strong> em até <strong>${formatInstallmentText(p.price)}</strong></div>
+          </div>
+
+          ${isNicho ? `
+            <div class="pdp-sample-banner">
+              ✦ Amostra 2ml inclusa: teste na pele antes de romper o lacre do frasco original.
+            </div>
+          ` : ""}
+
+          <div class="pdp-cta-stack">
+            <button class="btn btn-wine" type="button" data-add-cart="${p.id}">Adicionar à sacola</button>
+            <a class="btn btn-soft" href="https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(`Olá! Quero tirar uma dúvida sobre o perfume ${p.name} (${p.volume}).`)}" target="_blank" rel="noopener">
+              Tirar dúvida no WhatsApp (Curitiba)
+            </a>
+          </div>
+
+          <div class="pdp-trust-row">
+            <div><strong>100% Original</strong>Lacrado com NF-e</div>
+            <div><strong>Envio Segurado</strong>Saída de Curitiba/PR</div>
+            <div><strong>Troca Garantida</strong>7 dias com lacre intacto</div>
+          </div>
+
+          <div class="pyramid">
+            <div class="pyramid-title">Pirâmide Olfativa</div>
+            <div class="pyramid-tier"><strong>Topo</strong><span>${escapeHtml(p.notes.top.join(", "))}</span></div>
+            <div class="pyramid-tier"><strong>Coração</strong><span>${escapeHtml(p.notes.heart.join(", "))}</span></div>
+            <div class="pyramid-tier"><strong>Fundo</strong><span>${escapeHtml(p.notes.base.join(", "))}</span></div>
+          </div>
+
           <div>
-            <span class="pdp-pix-big">${fmtBRL(pix)}</span>
-            <span class="pdp-savings">no Pix (economize ${fmtBRL(savings)})</span>
+            <label for="pdpCepInput" style="font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:0.08em; color:var(--ink-muted);">Simular prazo e frete</label>
+            <div class="cep-box">
+              <input id="pdpCepInput" type="text" inputmode="numeric" maxlength="9" placeholder="Digite seu CEP (ex: 80010-000)">
+              <button class="btn btn-outline-dark btn-sm" type="button" id="pdpCepBtn">Calcular</button>
+            </div>
+            <div class="cep-result" id="pdpCepResult"></div>
           </div>
-          <div class="pdp-installments">
-            Cartão: <strong>${fmtBRL(p.price)}</strong> · ${inst.text}
-            ${p.price < MIN_INSTALLMENT * 2 ? `<span style="color:var(--ink-muted); font-size:12px;"> (parcela mín. R$ 125)</span>` : ""}
-          </div>
-        </div>
-
-        <div class="pdp-sample-banner">
-          <span>${sampleText}</span>
-        </div>
-
-        <div class="pdp-cta-stack">
-          <button type="button" class="btn btn-primary" id="pdpAddBtn">Adicionar à sacola</button>
-          <a class="btn btn-outline btn-sm" href="https://wa.me/${WHATSAPP_NUM}?text=${wppMsg}" target="_blank" rel="noopener">
-            Tirar dúvida com especialista no WhatsApp
-          </a>
-        </div>
-
-        <div class="pdp-trust-row">
-          <div><strong>100% Original Lacrado</strong>Lote conferível + NF&#8209;e</div>
-          <div><strong>Envio Segurado</strong>Saindo de Curitiba&#8209;PR</div>
-          <div><strong>Troca Garantida</strong>Proteção no transporte</div>
-        </div>
-
-        <div class="pyramid">
-          <div class="pyramid-title">Pirâmide Olfativa</div>
-          <div class="pyramid-tier"><strong>Topo</strong><span>${p.notes.top.join(", ")}</span></div>
-          <div class="pyramid-tier"><strong>Coração</strong><span>${p.notes.heart.join(", ")}</span></div>
-          <div class="pyramid-tier"><strong>Fundo</strong><span>${p.notes.base.join(", ")}</span></div>
-        </div>
-
-        <div>
-          <label for="cepInput" style="font-size:12.5px; font-weight:600; color:var(--ink);">Calcular entrega saindo de Curitiba-PR</label>
-          <div class="cep-box">
-            <input type="text" id="cepInput" maxlength="9" placeholder="Digite seu CEP (ex.: 80010-000)">
-            <button type="button" class="btn btn-soft btn-sm" id="calcCepBtn">Calcular</button>
-          </div>
-          <div class="cep-result" id="cepResult"></div>
         </div>
       </div>
     `;
 
-    document.getElementById("pdpAddBtn").addEventListener("click", () => {
-      addToCart(p.id);
-      closeAllModals();
-      openCart();
-    });
+    backdrop.classList.add("open");
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
 
-    document.getElementById("calcCepBtn").addEventListener("click", () => {
-      const raw = document.getElementById("cepInput").value.replace(/\D/g, "");
-      const out = document.getElementById("cepResult");
-      if (raw.length < 8) {
-        out.style.color = "var(--wine)";
-        out.textContent = "Digite um CEP válido com 8 dígitos.";
-        return;
-      }
-      const cepFmt = `${raw.slice(0, 5)}-${raw.slice(5, 8)}`;
-      out.style.color = "var(--green)";
-      const isCuritiba = /^8[012]/.test(raw);
-      const isSulSudeste = /^[012389]/.test(raw);
-      if (isCuritiba) {
-        out.textContent = `Entrega grátis para ${cepFmt} · Sedex Expresso em até 1 dia útil.`;
-      } else if (p.price >= FREE_SHIP_THRESHOLD) {
-        out.textContent = isSulSudeste
-          ? `Frete grátis para ${cepFmt} · Sedex estimado em 2 a 4 dias úteis.`
-          : `Frete grátis para ${cepFmt} · Entrega estimada em 4 a 7 dias úteis.`;
-      } else {
-        out.textContent = isSulSudeste
-          ? `Sedex para ${cepFmt}: R$ 22,90 (2 a 4 dias úteis) · Grátis acima de R$ 399.`
-          : `Sedex para ${cepFmt}: R$ 34,90 (4 a 7 dias úteis) · Grátis acima de R$ 399.`;
-      }
-    });
+    // Ativa autoplay nos vídeos específicos deste produto dentro da PDP
+    observeAutoplayVideos(body);
 
-    closeAllModals();
-    document.getElementById("backdrop").classList.add("open");
-    document.getElementById("productModal").classList.add("open");
+    const cepBtn = document.getElementById("pdpCepBtn");
+    const cepInput = document.getElementById("pdpCepInput");
+    const cepResult = document.getElementById("pdpCepResult");
+    if (cepBtn && cepInput && cepResult) {
+      cepBtn.addEventListener("click", () => {
+        const digits = cepInput.value.replace(/\D/g, "");
+        if (digits.length < 8) {
+          cepResult.style.color = "var(--wine)";
+          cepResult.textContent = "Informe os 8 números do CEP.";
+          return;
+        }
+        const isPR = digits.startsWith("80") || digits.startsWith("81") || digits.startsWith("82") || digits.startsWith("83");
+        const isFree = p.price >= FREE_SHIP_THRESHOLD;
+        cepResult.style.color = "var(--green)";
+        cepResult.textContent = isPR
+          ? `Curitiba & Região: ${isFree ? "Frete Grátis" : "R$ 16,90"} · Entrega expressa em 1 a 2 dias úteis.`
+          : `Envio Segurado Nacional: ${isFree ? "Frete Grátis" : "R$ 24,90"} · Prazo estimado de 3 a 6 dias úteis.`;
+      });
+    }
   }
 
-  // ---------- 7. Comparador ----------
-  function toggleCompare(id) {
-    const idx = state.compare.indexOf(id);
+  // ---------- Video Player Modal (com som!) ----------
+  function openVideoModal(src, title, productId) {
+    closeAllModals(false);
+    const modal = document.getElementById("videoModal");
+    const player = document.getElementById("videoModalPlayer");
+    const titleEl = document.getElementById("videoModalTitle");
+    const foot = document.getElementById("videoModalFoot");
+    const backdrop = document.getElementById("backdrop");
+    if (!modal || !player) return;
+
+    titleEl.textContent = title || "Vídeo Real Roma Aroma";
+    player.src = src;
+    player.muted = false;
+    player.loop = true;
+    player.currentTime = 0;
+
+    const p = byId(productId);
+    if (p && foot) {
+      foot.innerHTML = `
+        <img src="${p.image}" alt="${escapeHtml(p.name)}">
+        <div>
+          <strong style="display:block; font-size:13.5px; color:#FAF7F2;">${escapeHtml(p.name)}</strong>
+          <span style="font-size:12px; color:var(--gold); font-weight:700;">${brl(pixPrice(p.price))} no Pix · ${formatInstallmentText(p.price)}</span>
+        </div>
+        <button class="btn btn-gold btn-sm" type="button" data-add-cart="${p.id}">Comprar</button>
+      `;
+    } else if (foot) {
+      foot.innerHTML = "";
+    }
+
+    backdrop.classList.add("open");
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
+
+    const playPromise = player.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        player.muted = true;
+        player.play().catch(() => {});
+      });
+    }
+  }
+
+  // ---------- Compare Modal ----------
+  function toggleCompare(productId) {
+    const idx = state.compare.indexOf(productId);
     if (idx >= 0) {
       state.compare.splice(idx, 1);
+      showToast("Perfume removido da comparação.");
     } else {
       if (state.compare.length >= 3) {
-        showToast("Você pode comparar até 3 fragrâncias por vez.");
+        showToast("Você pode comparar até 3 perfumes por vez.");
         return;
       }
-      state.compare.push(id);
-      const p = CATALOG.find((x) => x.id === id);
-      showToast(`${p.name} adicionado ao comparador.`);
+      state.compare.push(productId);
+      showToast("Adicionado ao comparador.");
     }
+    saveState();
     updateCompareUI();
-    renderCatalog();
+    if (PAGE === "home") renderCatalog();
+    if (PAGE === "nicho") renderNichoChapters();
   }
 
   function updateCompareUI() {
     const n = state.compare.length;
-    document.getElementById("compareCountHeader").textContent = n;
-    document.getElementById("compareDockCount").textContent = n;
-    document.getElementById("compareDock").classList.toggle("open", n >= 2);
+    const badge = document.getElementById("compareCountTop");
+    const dock = document.getElementById("compareDock");
+    const txt = document.getElementById("compareDockText");
+    if (badge) badge.textContent = String(n);
+    if (dock && txt) {
+      txt.textContent = `${n} ${n === 1 ? "perfume selecionado" : "perfumes selecionados"}`;
+      dock.classList.toggle("open", n >= 1);
+    }
   }
 
   function openCompareModal() {
-    if (state.compare.length < 2) {
-      showToast("Selecione pelo menos 2 perfumes no catálogo para comparar.");
-      return;
-    }
-    const items = state.compare.map((id) => CATALOG.find((x) => x.id === id)).filter(Boolean);
-    const wrap = document.getElementById("compareTableWrap");
-    wrap.innerHTML = `
-      <table class="compare-table">
-        <thead>
-          <tr>
-            <th>Fragrância</th>
-            ${items
-              .map(
-                (p) => `
-              <td class="compare-prod-head">
-                <img src="${p.image}" alt="${p.name}">
-                <div style="font-size:11px; color:var(--ink-muted); text-transform:uppercase; letter-spacing:0.1em;">${p.brand}</div>
-                <strong style="font-family:var(--font-serif); font-size:21px; display:block; margin:2px 0 8px;">${p.name}</strong>
-                <button type="button" class="btn btn-primary btn-sm" data-add-cart="${p.id}">Adicionar</button>
-              </td>
-            `
-              )
-              .join("")}
-          </tr>
-        </thead>
-        <tbody>
-          <tr><th>Preço no Pix (10% OFF)</th>${items.map((p) => `<td><strong style="color:var(--wine); font-size:16px;">${fmtBRL(pixPrice(p.price))}</strong></td>`).join("")}</tr>
-          <tr><th>Cartão</th>${items.map((p) => `<td>${fmtBRL(p.price)} (${calcInstallments(p.price).text})</td>`).join("")}</tr>
-          <tr><th>Na pele</th>${items.map((p) => `<td>${p.sensoryLine}</td>`).join("")}</tr>
-          <tr><th>Fixação / Projeção</th>${items.map((p) => `<td><strong>${p.longevityLabel}</strong> · ${p.projectionLabel}</td>`).join("")}</tr>
-          <tr><th>Clima ideal</th>${items.map((p) => `<td>${p.climate}</td>`).join("")}</tr>
-          <tr><th>Notas de Topo</th>${items.map((p) => `<td>${p.notes.top.join(", ")}</td>`).join("")}</tr>
-          <tr><th>Notas de Coração</th>${items.map((p) => `<td>${p.notes.heart.join(", ")}</td>`).join("")}</tr>
-          <tr><th>Notas de Fundo</th>${items.map((p) => `<td>${p.notes.base.join(", ")}</td>`).join("")}</tr>
-          <tr><th>Custo/ml (ref. técnica)</th>${items.map((p) => `<td>${fmtBRL(pricePerMl(p))}/ml (${p.volume})</td>`).join("")}</tr>
-        </tbody>
-      </table>
+    closeAllModals(false);
+    const modal = document.getElementById("compareModal");
+    const body = document.getElementById("compareModalBody");
+    const backdrop = document.getElementById("backdrop");
+    if (!modal || !body) return;
+
+    const items = (state.compare.length ? state.compare : ["sospiro-vibrato", "nishane-hacivat-100", "gisada-ambassador"])
+      .map(byId).filter(Boolean);
+
+    body.innerHTML = `
+      <div class="compare-table-wrap">
+        <span class="kicker wine" style="margin-bottom:4px;">Comparador Lado a Lado</span>
+        <h2 style="font-family:var(--font-serif); font-size:34px; margin-bottom:16px;">Compare notas, fixação e rendimento</h2>
+        <table class="compare-table">
+          <thead>
+            <tr>
+              <th>Critério</th>
+              ${items.map((p) => `
+                <td>
+                  <img src="${p.image}" alt="${escapeHtml(p.name)}" style="height:82px; object-fit:contain; margin-bottom:8px;">
+                  <strong style="display:block; font-family:var(--font-serif); font-size:20px;">${escapeHtml(p.name)}</strong>
+                  <span style="font-size:12px; color:var(--ink-muted);">${escapeHtml(p.brand)} · ${escapeHtml(p.volume)}</span>
+                </td>
+              `).join("")}
+            </tr>
+          </thead>
+          <tbody>
+            <tr><th>No Pix (-10%)</th>${items.map((p) => `<td><strong style="color:var(--wine);">${brl(pixPrice(p.price))}</strong></td>`).join("")}</tr>
+            <tr><th>No Cartão</th>${items.map((p) => `<td>${brl(p.price)} (${formatInstallmentText(p.price)})</td>`).join("")}</tr>
+            <tr><th>Custo por ml</th>${items.map((p) => {
+              const ml = parseInt(p.volume, 10) || 100;
+              return `<td>${brl(pixPrice(p.price) / ml)}/ml</td>`;
+            }).join("")}</tr>
+            <tr><th>Concentração</th>${items.map((p) => `<td>${escapeHtml(p.concentration)}</td>`).join("")}</tr>
+            <tr><th>Fixação</th>${items.map((p) => `<td>${escapeHtml(p.longevityLabel)}</td>`).join("")}</tr>
+            <tr><th>Projeção</th>${items.map((p) => `<td>${escapeHtml(p.projectionLabel)}</td>`).join("")}</tr>
+            <tr><th>Na pele</th>${items.map((p) => `<td>${escapeHtml(p.sensoryLine)}</td>`).join("")}</tr>
+            <tr><th>Ação</th>${items.map((p) => `<td><button class="btn btn-wine btn-sm" type="button" data-add-cart="${p.id}">Adicionar</button></td>`).join("")}</tr>
+          </tbody>
+        </table>
+      </div>
     `;
 
-    closeAllModals();
-    document.getElementById("backdrop").classList.add("open");
-    document.getElementById("compareModal").classList.add("open");
+    backdrop.classList.add("open");
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
   }
 
-  // ---------- 8. Sacola (Cart Drawer v2 — matemática cristalina + upsell coerente) ----------
-  function addToCart(id) {
-    const prod = CATALOG.find((x) => x.id === id);
-    if (!prod) return;
-    const found = state.cart.find((i) => i.id === id);
-    if (found) found.qty += 1;
-    else state.cart.push({ id, qty: 1 });
-    saveCart();
+  // ---------- Cart Drawer (Matemática Transparente + Upsell Coerente) ----------
+  function addToCart(productId, openDrawer = true) {
+    const p = byId(productId);
+    if (!p) return;
+    const existing = state.cart.find((c) => c.id === productId);
+    if (existing) existing.qty += 1;
+    else state.cart.push({ id: productId, qty: 1 });
+    saveState();
     renderCart();
-    showToast(`${prod.name} adicionado à sacola.`);
+    showToast(`${p.name} adicionado à sacola.`);
+    if (openDrawer) openCart();
   }
 
-  function updateQty(id, delta) {
-    const idx = state.cart.findIndex((i) => i.id === id);
+  function addKitToCart(kitId) {
+    const kit = KITS.find((k) => k.id === kitId);
+    if (!kit) return;
+    kit.items.forEach((id) => addToCart(id, false));
+    showToast(`Kit "${kit.title}" adicionado à sacola!`);
+    openCart();
+  }
+
+  function updateQty(productId, delta) {
+    const idx = state.cart.findIndex((c) => c.id === productId);
     if (idx < 0) return;
     state.cart[idx].qty += delta;
     if (state.cart[idx].qty <= 0) state.cart.splice(idx, 1);
-    saveCart();
+    saveState();
     renderCart();
-  }
-
-  function calcCartTotals() {
-    let subtotal = 0;
-    let nichoSubtotal = 0;
-    let hasNicho = false;
-    for (const item of state.cart) {
-      const p = CATALOG.find((x) => x.id === item.id);
-      if (!p) continue;
-      subtotal += p.price * item.qty;
-      if (p.category === "nicho") {
-        nichoSubtotal += p.price * item.qty;
-        hasNicho = true;
-      }
-    }
-
-    let discount = 0;
-    let discountLabel = "";
-    if (state.coupon === "NICHO" && nichoSubtotal > 0) {
-      discount = nichoSubtotal * 0.08;
-      discountLabel = "Cupom NICHO (8% nos Nicho)";
-    } else if (state.coupon === "ROMA5" && subtotal > 0) {
-      discount = subtotal * 0.05;
-      discountLabel = "Cupom ROMA5 (5% OFF)";
-    }
-
-    const cardTotal = Math.max(0, subtotal - discount);
-    const pixTotal = pixPrice(cardTotal);
-    return { subtotal, discount, discountLabel, cardTotal, pixTotal, hasNicho };
-  }
-
-  function renderCart() {
-    const count = state.cart.reduce((s, i) => s + i.qty, 0);
-    document.getElementById("cartCount").textContent = count;
-
-    const { subtotal, discount, discountLabel, cardTotal, pixTotal, hasNicho } = calcCartTotals();
-
-    // Barra combinada Frete Grátis (R$ 399) + Amostra 2ml Nicho (R$ 499)
-    const shipEl = document.getElementById("freeShipText");
-    const trackEl = document.getElementById("freeShipTrack");
-    const fillEl = document.getElementById("freeShipFill");
-    if (subtotal >= FREE_SAMPLE_THRESHOLD) {
-      shipEl.innerHTML = `<strong style="color:var(--green)">✓ Frete Grátis + Amostra 2ml de Alta Perfumaria liberados</strong>`;
-      trackEl.style.display = "none";
-    } else if (subtotal >= FREE_SHIP_THRESHOLD) {
-      shipEl.innerHTML = `<strong style="color:var(--green)">✓ Frete Grátis liberado</strong> · Faltam <strong>${fmtBRL(FREE_SAMPLE_THRESHOLD - subtotal)}</strong> para ganhar Amostra 2ml de Nicho`;
-      trackEl.style.display = "block";
-      fillEl.style.width = `${Math.min(100, Math.round((subtotal / FREE_SAMPLE_THRESHOLD) * 100))}%`;
-    } else {
-      shipEl.innerHTML = `Faltam <strong>${fmtBRL(FREE_SHIP_THRESHOLD - subtotal)}</strong> para Frete Grátis (Amostra 2ml acima de R$ 499)`;
-      trackEl.style.display = "block";
-      fillEl.style.width = `${Math.min(100, Math.round((subtotal / FREE_SHIP_THRESHOLD) * 100))}%`;
-    }
-
-    // Itens
-    const listEl = document.getElementById("cartItems");
-    if (!state.cart.length) {
-      listEl.innerHTML = `
-        <div class="cart-empty">
-          <p style="font-family:var(--font-serif); font-size:24px; color:var(--ink); margin:0 0 8px;">Sua sacola está vazia</p>
-          <p style="font-size:13px; margin:0 0 18px;">Explore o Atelier Nicho ou faça o Quiz Olfativo de 30 segundos.</p>
-          <button type="button" class="btn btn-primary btn-sm" id="cartGoQuizBtn">Fazer Quiz Olfativo</button>
-        </div>
-      `;
-      document.getElementById("cartGoQuizBtn").addEventListener("click", () => {
-        closeAllModals();
-        document.getElementById("consultor").scrollIntoView({ behavior: "smooth" });
-      });
-    } else {
-      listEl.innerHTML = state.cart
-        .map((item) => {
-          const p = CATALOG.find((x) => x.id === item.id);
-          if (!p) return "";
-          return `
-            <div class="cart-item">
-              <img src="${p.image}" alt="${p.name}">
-              <div>
-                <div class="cart-item-title">${p.name}</div>
-                <div class="cart-item-sub">${p.brand} · ${p.volume}</div>
-                <div class="cart-qty-row">
-                  <div class="qty-control">
-                    <button type="button" data-qty-id="${p.id}" data-qty-delta="-1" aria-label="Diminuir">−</button>
-                    <span>${item.qty}</span>
-                    <button type="button" data-qty-id="${p.id}" data-qty-delta="1" aria-label="Aumentar">+</button>
-                  </div>
-                  <strong>${fmtBRL(p.price * item.qty)}</strong>
-                </div>
-              </div>
-            </div>
-          `;
-        })
-        .join("");
-    }
-
-    // Upsell coerente com posicionamento da sacola (Crítica do Gemini!)
-    const upsellBox = document.getElementById("cartUpsell");
-    const inCartIds = new Set(state.cart.map((i) => i.id));
-    let upsellCandidate = null;
-    let upsellHeading = "";
-    if (state.cart.length) {
-      if (hasNicho) {
-        upsellCandidate = !inCartIds.has("lpdo-hash-intense")
-          ? CATALOG.find((p) => p.id === "lpdo-hash-intense")
-          : !inCartIds.has("swiss-arabian-patchouli-01")
-          ? CATALOG.find((p) => p.id === "swiss-arabian-patchouli-01")
-          : null;
-        upsellHeading = "Combine com assinatura noturna (curadoria Roma)";
-      } else {
-        upsellCandidate = !inCartIds.has("avec-blu-portfino")
-          ? CATALOG.find((p) => p.id === "avec-blu-portfino")
-          : !inCartIds.has("lpdo-hash-intense")
-          ? CATALOG.find((p) => p.id === "lpdo-hash-intense")
-          : null;
-        upsellHeading = "Complete seu pedido para o dia a dia";
-      }
-    }
-
-    if (upsellCandidate) {
-      upsellBox.style.display = "block";
-      upsellBox.innerHTML = `
-        <div class="cart-upsell-label">${upsellHeading}</div>
-        <div class="upsell-row">
-          <img src="${upsellCandidate.image}" alt="${upsellCandidate.name}">
-          <div>
-            <div style="font-size:13px; font-weight:600;">${upsellCandidate.name}</div>
-            <div style="font-size:11.5px; color:var(--ink-muted);">${fmtBRL(pixPrice(upsellCandidate.price))} no Pix · ${upsellCandidate.volume}</div>
-          </div>
-          <button type="button" class="btn btn-outline btn-sm" data-add-cart="${upsellCandidate.id}">+ Levar</button>
-        </div>
-      `;
-    } else {
-      upsellBox.style.display = "none";
-    }
-
-    // Matemática cristalina: Subtotal (cheio) -> Cupom -> Total Cartão -> Total Pix
-    document.getElementById("cartSubtotalVal").textContent = fmtBRL(subtotal);
-    const discRow = document.getElementById("cartDiscountRow");
-    if (discount > 0) {
-      discRow.style.display = "flex";
-      document.getElementById("cartDiscountLabel").textContent = discountLabel;
-      document.getElementById("cartDiscountVal").textContent = `- ${fmtBRL(discount)}`;
-    } else {
-      discRow.style.display = "none";
-    }
-    document.getElementById("cartCardTotal").textContent = fmtBRL(cardTotal);
-    document.getElementById("cartInstallmentInfo").textContent =
-      cardTotal > 0 ? calcInstallments(cardTotal).text : "—";
-    document.getElementById("cartPixTotal").textContent = fmtBRL(pixTotal);
   }
 
   function openCart() {
-    closeAllModals();
+    closeAllModals(false);
+    const drawer = document.getElementById("cartDrawer");
+    const backdrop = document.getElementById("backdrop");
+    if (!drawer) return;
     renderCart();
-    document.getElementById("backdrop").classList.add("open");
-    document.getElementById("cartDrawer").classList.add("open");
+    backdrop.classList.add("open");
+    drawer.classList.add("open");
+    drawer.setAttribute("aria-hidden", "false");
+    document.body.style.overflow = "hidden";
   }
 
-  function closeAllModals() {
-    document.getElementById("backdrop").classList.remove("open");
-    document.getElementById("productModal").classList.remove("open");
-    document.getElementById("compareModal").classList.remove("open");
-    document.getElementById("cartDrawer").classList.remove("open");
-    const vModal = document.getElementById("videoModal");
-    if (vModal.classList.contains("open")) {
-      vModal.classList.remove("open");
-      const player = document.getElementById("videoModalPlayer");
+  function renderCart() {
+    const countEl = document.getElementById("cartCount");
+    const totalItems = state.cart.reduce((s, c) => s + c.qty, 0);
+    if (countEl) countEl.textContent = String(totalItems);
+
+    const shipBar = document.getElementById("freeShipBar");
+    const itemsEl = document.getElementById("cartItems");
+    const upsellEl = document.getElementById("cartUpsell");
+    const footEl = document.getElementById("cartFoot");
+    if (!itemsEl || !footEl) return;
+
+    const rows = state.cart.map((c) => ({ ...c, p: byId(c.id) })).filter((r) => r.p);
+    const subtotal = rows.reduce((s, r) => s + r.p.price * r.qty, 0);
+
+    // Barra de Frete Grátis
+    const pct = Math.min(100, (subtotal / FREE_SHIP_THRESHOLD) * 100);
+    if (shipBar) {
+      shipBar.innerHTML = subtotal >= FREE_SHIP_THRESHOLD
+        ? `<strong style="color:var(--green);">✓ Frete Segurado Grátis desbloqueado!</strong><div class="free-ship-track"><div class="free-ship-fill" style="width:100%;"></div></div>`
+        : `Faltam <strong>${brl(Math.max(0, FREE_SHIP_THRESHOLD - subtotal))}</strong> para Frete Segurado Grátis.<div class="free-ship-track"><div class="free-ship-fill" style="width:${pct}%;"></div></div>`;
+    }
+
+    if (!rows.length) {
+      itemsEl.innerHTML = `
+        <div style="text-align:center; padding:44px 12px; color:var(--ink-muted);">
+          <p style="margin-bottom:14px;">Sua sacola ainda está vazia.</p>
+          <a class="btn btn-wine btn-sm" href="nicho.html">Conhecer Atelier Nicho</a>
+        </div>
+      `;
+      if (upsellEl) upsellEl.innerHTML = "";
+      footEl.innerHTML = "";
+      return;
+    }
+
+    itemsEl.innerHTML = rows.map(({ p, qty }) => `
+      <div class="cart-item">
+        <img src="${p.image}" alt="${escapeHtml(p.name)}">
+        <div>
+          <strong style="font-size:14px; display:block;">${escapeHtml(p.name)}</strong>
+          <span style="font-size:12px; color:var(--ink-muted);">${escapeHtml(p.brand)} · ${escapeHtml(p.volume)}</span>
+          <div class="cart-qty-row">
+            <div class="qty-control">
+              <button type="button" data-qty-dec="${p.id}" aria-label="Diminuir quantidade">−</button>
+              <span>${qty}</span>
+              <button type="button" data-qty-inc="${p.id}" aria-label="Aumentar quantidade">+</button>
+            </div>
+            <strong>${brl(p.price * qty)}</strong>
+          </div>
+        </div>
+      </div>
+    `).join("");
+
+    // Upsell coerente com o perfil da sacola (Nicho -> LPDO / Swiss Arabian; Árabe -> Rasasi / Rayhaan)
+    if (upsellEl) {
+      const hasNicho = rows.some((r) => r.p.category === "nicho");
+      const cartIds = new Set(rows.map((r) => r.p.id));
+      const candidates = hasNicho
+        ? ["swiss-arabian-patchouli-01", "lpdo-hash-intense", "gisada-ambassador"]
+        : ["lpdo-hash-intense", "rasasi-hawas-kobra", "rayhaan-aquatica"];
+      const suggestion = candidates.map(byId).find((p) => p && !cartIds.has(p.id));
+      upsellEl.innerHTML = suggestion ? `
+        <div class="cart-upsell-label">${hasNicho ? "Harmoniza com sua seleção de Nicho" : "Complete sua rotação"}</div>
+        <div class="upsell-row">
+          <img src="${suggestion.image}" alt="${escapeHtml(suggestion.name)}">
+          <div>
+            <strong style="font-size:12.5px; display:block;">${escapeHtml(suggestion.name)}</strong>
+            <span style="font-size:11.5px; color:var(--wine); font-weight:700;">${brl(pixPrice(suggestion.price))} no Pix</span>
+          </div>
+          <button class="btn btn-outline-dark btn-sm" type="button" data-add-cart="${suggestion.id}">+ Juntar</button>
+        </div>
+      ` : "";
+    }
+
+    // Matemática 100% transparente: Subtotal cheio -> Cupom -> Total Cartão -> Total Pix (-10%)
+    const couponDiscount = state.coupon === "ROMA5" ? Math.round(subtotal * 0.05 * 100) / 100 : 0;
+    const cardTotal = Math.max(0, subtotal - couponDiscount);
+    const pixTotal = pixPrice(cardTotal);
+    const waText = [
+      "Olá Roma Aroma! Quero finalizar meu pedido:",
+      ...rows.map((r) => `- ${r.qty}x ${r.p.name} (${r.p.volume})`),
+      state.coupon ? `Cupom: ${state.coupon}` : "",
+      `Total no Pix (-10%): ${brl(pixTotal)} | Cartão: ${brl(cardTotal)} (${formatInstallmentText(cardTotal)})`
+    ].filter(Boolean).join("\n");
+
+    footEl.innerHTML = `
+      <div class="coupon-row">
+        <input id="couponInput" type="text" placeholder="Cupom (teste ROMA5)" value="${escapeHtml(state.coupon)}">
+        <button class="btn btn-outline-dark btn-sm" type="button" id="applyCouponBtn">Aplicar</button>
+      </div>
+      <div class="cart-summary-line">
+        <span>Subtotal (${totalItems} ${totalItems === 1 ? "item" : "itens"})</span>
+        <span>${brl(subtotal)}</span>
+      </div>
+      ${couponDiscount > 0 ? `
+        <div class="cart-summary-line" style="color:var(--green);">
+          <span>Cupom ROMA5 (5%)</span>
+          <span>− ${brl(couponDiscount)}</span>
+        </div>
+      ` : ""}
+      <div class="cart-summary-line card-total">
+        <span>Total no cartão</span>
+        <span>${brl(cardTotal)} (${formatInstallmentText(cardTotal)})</span>
+      </div>
+      <div class="cart-summary-line pix">
+        <span>Total no Pix (10% OFF)</span>
+        <span>${brl(pixTotal)}</span>
+      </div>
+      <a class="btn btn-wine" style="width:100%; margin-top:12px;" href="https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(waText)}" target="_blank" rel="noopener">
+        Finalizar pedido no WhatsApp
+      </a>
+    `;
+
+    const applyBtn = document.getElementById("applyCouponBtn");
+    const couponInput = document.getElementById("couponInput");
+    if (applyBtn && couponInput) {
+      applyBtn.addEventListener("click", () => {
+        const code = couponInput.value.trim().toUpperCase();
+        if (!code) {
+          state.coupon = "";
+          saveState();
+          renderCart();
+          showToast("Cupom removido.");
+        } else if (code === "ROMA5") {
+          state.coupon = "ROMA5";
+          saveState();
+          renderCart();
+          showToast("Cupom ROMA5 aplicado (5% OFF).");
+        } else {
+          showToast("Cupom não reconhecido. Teste ROMA5.");
+        }
+      });
+    }
+  }
+
+  // ---------- Modal Closing ----------
+  function closeAllModals(restoreOverflow = true) {
+    ["productModal", "compareModal", "videoModal", "cartDrawer"].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el) {
+        el.classList.remove("open");
+        el.setAttribute("aria-hidden", "true");
+      }
+    });
+    const player = document.getElementById("videoModalPlayer");
+    if (player) {
       player.pause();
       player.removeAttribute("src");
       player.load();
     }
+    const backdrop = document.getElementById("backdrop");
+    if (backdrop) backdrop.classList.remove("open");
+    if (restoreOverflow) document.body.style.overflow = "";
   }
 
-  // ---------- Eventos ----------
+  // ---------- Global Event Delegation ----------
   function bindEvents() {
     document.addEventListener("click", (e) => {
-      const pdpBtn = e.target.closest("[data-open-pdp]");
-      if (pdpBtn) {
+      const target = e.target;
+
+      // 1. Botão comparar
+      const cmpBtn = target.closest("[data-toggle-compare]");
+      if (cmpBtn) {
         e.stopPropagation();
-        openProductModal(pdpBtn.dataset.openPdp);
+        toggleCompare(cmpBtn.dataset.toggleCompare);
         return;
       }
 
-      const vidBtn = e.target.closest("[data-open-video]");
-      if (vidBtn) {
-        openVideoModal(vidBtn.dataset.openVideo);
-        return;
-      }
-
-      const addBtn = e.target.closest("[data-add-cart]");
+      // 2. Adicionar ao carrinho / kit / qty
+      const addBtn = target.closest("[data-add-cart]");
       if (addBtn) {
         e.stopPropagation();
-        addToCart(addBtn.dataset.addCart);
+        addToCart(addBtn.dataset.addCart, true);
         return;
       }
-
-      const kitBtn = e.target.closest("[data-add-kit]");
+      const kitBtn = target.closest("[data-add-kit]");
       if (kitBtn) {
+        e.stopPropagation();
         addKitToCart(kitBtn.dataset.addKit);
         return;
       }
+      const incBtn = target.closest("[data-qty-inc]");
+      if (incBtn) { updateQty(incBtn.dataset.qtyInc, 1); return; }
+      const decBtn = target.closest("[data-qty-dec]");
+      if (decBtn) { updateQty(decBtn.dataset.qtyDec, -1); return; }
 
-      const compBtn = e.target.closest("[data-toggle-compare]");
-      if (compBtn) {
+      // 3. Troca de variante nos capítulos de nicho.html
+      const varBtn = target.closest("[data-chapter][data-variant]");
+      if (varBtn) {
+        state.chapterActive[varBtn.dataset.chapter] = varBtn.dataset.variant;
+        renderNichoChapters();
+        return;
+      }
+
+      // 4. Abrir PDP (checa antes do vídeo para o chip dentro do reel abrir a ficha!)
+      const pdpTrigger = target.closest("[data-open-pdp]");
+      if (pdpTrigger) {
         e.stopPropagation();
-        toggleCompare(compBtn.dataset.toggleCompare);
+        openPDP(pdpTrigger.dataset.openPdp);
         return;
       }
 
-      const qtyBtn = e.target.closest("[data-qty-id]");
-      if (qtyBtn) {
-        updateQty(qtyBtn.dataset.qtyId, Number(qtyBtn.dataset.qtyDelta));
+      // 5. Abrir modal de vídeo com som
+      const vidTrigger = target.closest("[data-play-video]");
+      if (vidTrigger) {
+        e.stopPropagation();
+        openVideoModal(
+          vidTrigger.dataset.playVideo,
+          vidTrigger.dataset.videoTitle,
+          vidTrigger.dataset.videoProduct
+        );
         return;
       }
+    });
 
-      const footerCat = e.target.closest("[data-footer-cat]");
-      if (footerCat) {
-        state.category = footerCat.dataset.footerCat;
-        state.family = "all";
+    // Header & Modal controls
+    document.getElementById("openCartBtn")?.addEventListener("click", openCart);
+    document.getElementById("closeCartBtn")?.addEventListener("click", () => closeAllModals(true));
+    document.getElementById("closeProductModal")?.addEventListener("click", () => closeAllModals(true));
+    document.getElementById("closeCompareModal")?.addEventListener("click", () => closeAllModals(true));
+    document.getElementById("closeVideoModal")?.addEventListener("click", () => closeAllModals(true));
+    document.getElementById("backdrop")?.addEventListener("click", () => closeAllModals(true));
+
+    document.getElementById("openCompareTop")?.addEventListener("click", openCompareModal);
+    document.getElementById("openCompareDock")?.addEventListener("click", openCompareModal);
+    document.getElementById("clearCompareDock")?.addEventListener("click", () => {
+      state.compare = [];
+      saveState();
+      updateCompareUI();
+      if (PAGE === "home") renderCatalog();
+      if (PAGE === "nicho") renderNichoChapters();
+      showToast("Comparação limpa.");
+    });
+
+    // Mobile drawer
+    const menuBtn = document.getElementById("menuToggle");
+    const mobileDrawer = document.getElementById("mobileDrawer");
+    if (menuBtn && mobileDrawer) {
+      menuBtn.addEventListener("click", () => {
+        const isOpen = mobileDrawer.classList.toggle("open");
+        mobileDrawer.setAttribute("aria-hidden", String(!isOpen));
+        menuBtn.textContent = isOpen ? "Fechar" : "Menu";
+      });
+      mobileDrawer.querySelectorAll("a").forEach((a) => {
+        a.addEventListener("click", () => {
+          mobileDrawer.classList.remove("open");
+          mobileDrawer.setAttribute("aria-hidden", "true");
+          menuBtn.textContent = "Menu";
+        });
+      });
+    }
+
+    // Filtros do catálogo (index.html)
+    document.querySelectorAll(".cat-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.category = btn.dataset.cat;
         syncFilterUI();
         renderCatalog();
-      }
+      });
     });
-
-    // Hero botão secundário: Perfumaria Árabe
-    document.getElementById("heroArabesBtn").addEventListener("click", () => {
-      state.category = "arabes";
-      state.family = "all";
-      syncFilterUI();
-      renderCatalog();
+    document.querySelectorAll(".fam-pill").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        state.family = btn.dataset.family;
+        syncFilterUI();
+        renderCatalog();
+      });
     });
-
-    document.getElementById("filterOnlyNichoBtn").addEventListener("click", () => {
-      state.category = "nicho";
-      state.family = "all";
-      syncFilterUI();
-      renderCatalog();
-    });
-
-    document.getElementById("catTabs").addEventListener("click", (e) => {
-      const tab = e.target.closest(".cat-tab");
-      if (!tab) return;
-      state.category = tab.dataset.cat;
-      syncFilterUI();
-      renderCatalog();
-    });
-
-    document.getElementById("notesBar").addEventListener("click", (e) => {
-      const card = e.target.closest(".note-card");
-      if (!card) return;
-      const fam = card.dataset.family;
-      state.family = fam === state.family ? "all" : fam;
-      syncFilterUI();
-      renderCatalog();
-      document.getElementById("catalogo").scrollIntoView({ behavior: "smooth" });
-    });
-
-    document.getElementById("searchInput").addEventListener("input", (e) => {
+    document.getElementById("catalogSearch")?.addEventListener("input", (e) => {
       state.search = e.target.value;
       renderCatalog();
     });
-
-    document.getElementById("sortSelect").addEventListener("change", (e) => {
+    document.getElementById("catalogSort")?.addEventListener("change", (e) => {
       state.sort = e.target.value;
       renderCatalog();
     });
 
-    document.getElementById("clearFiltersBtn").addEventListener("click", resetFilters);
-
-    document.getElementById("mobileMenuBtn").addEventListener("click", () => {
-      document.getElementById("mobileNav").classList.toggle("open");
-    });
-    document.querySelectorAll("#mobileNav a").forEach((a) => {
-      a.addEventListener("click", () => document.getElementById("mobileNav").classList.remove("open"));
-    });
-
-    document.getElementById("openCartBtn").addEventListener("click", openCart);
-    document.getElementById("closeCartBtn").addEventListener("click", closeAllModals);
-    document.getElementById("closeProductModal").addEventListener("click", closeAllModals);
-    document.getElementById("closeCompareModal").addEventListener("click", closeAllModals);
-    document.getElementById("closeVideoModal").addEventListener("click", closeAllModals);
-    document.getElementById("backdrop").addEventListener("click", closeAllModals);
-
-    document.getElementById("openCompareHeader").addEventListener("click", openCompareModal);
-    document.getElementById("openCompareDockBtn").addEventListener("click", openCompareModal);
-    document.getElementById("clearCompareBtn").addEventListener("click", () => {
-      state.compare = [];
-      updateCompareUI();
-      renderCatalog();
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeAllModals();
-    });
-
-    // Cupom na sacola
-    document.getElementById("applyCouponBtn").addEventListener("click", () => {
-      const code = document.getElementById("couponInput").value.trim().toUpperCase();
-      const msg = document.getElementById("couponMsg");
-      if (code === "NICHO") {
-        state.coupon = "NICHO";
-        msg.style.color = "var(--green)";
-        msg.textContent = "Cupom NICHO aplicado: 8% OFF nos perfumes de nicho.";
-      } else if (code === "ROMA5") {
-        state.coupon = "ROMA5";
-        msg.style.color = "var(--green)";
-        msg.textContent = "Cupom ROMA5 aplicado: 5% OFF em todo o pedido.";
-      } else {
-        state.coupon = null;
-        msg.style.color = "var(--wine)";
-        msg.textContent = "Cupom não encontrado. Experimente NICHO ou ROMA5.";
-      }
-      renderCart();
-    });
-
-    // Lista VIP discreta
-    document.getElementById("vipForm").addEventListener("submit", (e) => {
+    // Lista VIP
+    document.getElementById("vipForm")?.addEventListener("submit", (e) => {
       e.preventDefault();
-      const inp = document.getElementById("vipInput");
-      if (!inp.value.trim()) return;
-      inp.value = "";
-      showToast("Cadastro confirmado! Use o cupom ROMA5 na sacola.");
+      const input = document.getElementById("vipContact");
+      if (input && input.value.trim()) {
+        input.value = "";
+        showToast("Cadastro VIP confirmado! Você será avisado antes dos lotes raros.");
+      }
     });
 
-    // Finalizar pedido via WhatsApp oficial
-    document.getElementById("checkoutBtn").addEventListener("click", () => {
-      if (!state.cart.length) {
-        showToast("Adicione pelo menos um perfume à sacola.");
-        return;
-      }
-      const { subtotal, cardTotal, pixTotal } = calcCartTotals();
-      const lines = state.cart.map((i) => {
-        const p = CATALOG.find((x) => x.id === i.id);
-        return `• ${i.qty}x ${p.name} (${p.volume}) — ${fmtBRL(p.price * i.qty)}`;
-      });
-      const text = [
-        "Olá! Montei este pedido na loja Roma Aroma:",
-        ...lines,
-        subtotal >= FREE_SAMPLE_THRESHOLD ? "• Brinde: Amostra 2ml de Alta Perfumaria" : "",
-        "",
-        `Total no cartão: ${fmtBRL(cardTotal)} (${calcInstallments(cardTotal).text})`,
-        `Total no Pix (10% OFF): ${fmtBRL(pixTotal)}`,
-        state.coupon ? `Cupom aplicado: ${state.coupon}` : ""
-      ]
-        .filter(Boolean)
-        .join("\n");
-
-      window.open(`https://wa.me/${WHATSAPP_NUM}?text=${encodeURIComponent(text)}`, "_blank", "noopener");
+    // Tecla ESC fecha modais
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") closeAllModals(true);
     });
   }
 
-  // ---------- Init ----------
-  renderNichoStrip();
-  renderVideos();
-  renderKits();
-  renderCatalog();
-  renderQuiz();
-  renderCart();
-  updateCompareUI();
-  bindEvents();
+  // ---------- Boot ----------
+  function init() {
+    initScrollLine();
+    bindEvents();
+    updateCompareUI();
+    renderCart();
+
+    if (PAGE === "home") {
+      renderRunway();
+      renderHomeReels();
+      renderCatalog();
+      renderKits();
+      renderQuiz();
+    } else if (PAGE === "nicho") {
+      renderNichoChapters();
+    }
+
+    // Garante autoplay em vídeos estáticos já no DOM (ex: portal Nicho na Home e Hero de nicho.html)
+    observeAutoplayVideos(document);
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
 })();

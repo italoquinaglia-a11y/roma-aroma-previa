@@ -3,532 +3,395 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Roma Aroma Perfumaria — Alta Perfumaria, Nicho e Perfumes Árabes Originais</title>
-  <meta name="description" content="Curadoria de alta perfumaria de nicho (Sospiro, Nishane, Gisada) e perfumes árabes originais com 10% OFF no Pix, nota fiscal, vídeos reais e envio expresso de Curitiba.">
+  <title>Roma Aroma Perfumaria — Alta Perfumaria, Nicho & Árabes Originais</title>
+  <meta name="description" content="Flagship digital Roma Aroma Perfumaria: Sospiro, Nishane, Gisada, Montblanc Privée e best-sellers árabes 100% originais com envio segurado de Curitiba.">
   <link rel="icon" type="image/png" href="assets/emblema-roma.png">
-  <meta property="og:title" content="Roma Aroma Perfumaria — Alta Perfumaria & Nicho">
-  <meta property="og:description" content="Perfumes de nicho e árabes 100% originais com curadoria olfativa, vídeos reais e entrega expressa.">
-  <meta property="og:image" content="assets/emblema-roma.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
-<body>
-
-  <!-- Barra superior enxuta -->
-  <div class="topbar">
-    <div class="container topbar-inner">
-      <div class="topbar-items">
-        <span><strong>10% OFF no Pix</strong> em todo o catálogo</span>
-        <span>·</span>
-        <span><strong>Frete Grátis</strong> acima de R$ 399</span>
-        <span>·</span>
-        <span><strong>Amostra 2ml de Nicho</strong> em pedidos acima de R$ 499</span>
-      </div>
-      <a class="topbar-link" href="#consultor">Quiz Olfativo · 30s →</a>
+<body data-page="home">
+  <!-- Scroll Hairline & 0.55s Intro Splash -->
+  <div class="scroll-line" id="scrollLine" aria-hidden="true"></div>
+  <div class="intro-splash" aria-hidden="true">
+    <div class="intro-splash-inner">
+      <img src="assets/emblema-roma.png" alt="">
+      <span>Roma Aroma</span>
     </div>
   </div>
 
-  <!-- Cabeçalho limpo em linha única -->
-  <header class="header">
-    <div class="container header-inner">
-      <a href="#" class="brand" aria-label="Roma Aroma Perfumaria — Início">
-        <img src="assets/emblema-roma.png" alt="Emblema Roma Aroma" class="brand-emblem">
-        <span class="brand-wordmark">
-          <span class="brand-name"><span class="roma">ROMA</span> <span class="aroma">AROMA</span></span>
-          <span class="brand-sub">Alta Perfumaria &amp; Curadoria</span>
-        </span>
-      </a>
+  <!-- Sticky Pure-Black 62px Flagship Header -->
+  <header class="site-header">
+    <a class="header-brand" href="index.html" aria-label="Roma Aroma Perfumaria — Início">
+      <img src="assets/emblema-roma.png" alt="Emblema Roma Aroma">
+      <span class="header-brand-text"><span class="roma">Roma</span> <span class="aroma">Aroma</span></span>
+      <span class="header-tag">Flagship Digital</span>
+    </a>
 
-      <nav class="nav" aria-label="Navegação principal">
-        <a href="#atelier-nicho">Atelier Nicho</a>
-        <a href="#videos">Vídeos</a>
-        <a href="#kits">Kits</a>
-        <a href="#catalogo">Catálogo</a>
-        <a href="#autenticidade">Procedência</a>
-      </nav>
+    <nav class="header-nav" aria-label="Navegação principal">
+      <a class="nav-nicho-link" href="nicho.html">Atelier Nicho ✦</a>
+      <a href="#reels">Vídeos na Pele</a>
+      <a href="#catalogo">Catálogo</a>
+      <a href="#kits">Kits</a>
+      <a href="#consultor">Quiz 30s</a>
+    </nav>
 
-      <div class="header-actions">
-        <a href="#consultor" class="quiz-pill-btn">
-          Quiz Olfativo <span>· seu perfume em 30s</span>
-        </a>
-
-        <button class="icon-btn" id="openCompareHeader" type="button" aria-label="Comparar perfumes">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
-          <span class="hide-sm">Comparar</span>
-          <span class="badge-count dark" id="compareCountHeader">0</span>
-        </button>
-
-        <button class="cart-btn" id="openCartBtn" type="button" aria-label="Abrir sacola de compras">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-          <span class="hide-sm">Sacola</span>
-          <span class="badge-count" id="cartCount">0</span>
-        </button>
-
-        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Abrir menu">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-        </button>
-      </div>
-    </div>
-
-    <div class="mobile-nav" id="mobileNav">
-      <a href="#atelier-nicho">Atelier Nicho (Sospiro, Nishane, Gisada)</a>
-      <a href="#videos">Vídeos Reais — Na Pele</a>
-      <a href="#kits">Kits &amp; Duplas Curadas</a>
-      <a href="#consultor">Quiz Olfativo (30s)</a>
-      <a href="#catalogo">Catálogo Completo</a>
-      <a href="#autenticidade">Procedência &amp; Avaliações</a>
+    <div class="header-right">
+      <button class="hdr-btn" id="openCompareTop" type="button" aria-label="Comparar perfumes">
+        <span>Comparar</span>
+        <span class="cart-badge" id="compareCountTop">0</span>
+      </button>
+      <button class="cart-trigger" id="openCartBtn" type="button" aria-label="Abrir sacola">
+        <span class="hide-sm">Sacola</span>
+        <span class="cart-badge" id="cartCount">0</span>
+      </button>
+      <button class="hdr-btn menu-btn" id="menuToggle" type="button" aria-label="Abrir menu">Menu</button>
     </div>
   </header>
 
-  <!-- Hero Editorial (Entrada dupla: Nicho + Árabes, zero redundância) -->
-  <section class="hero">
-    <div class="container hero-grid">
-      <div class="hero-copy">
-        <div class="eyebrow">Curadoria Olfativa · Curitiba para todo o Brasil</div>
-        <h1>Alta perfumaria <em>escolhida a dedo</em> — do nicho italiano aos clássicos árabes.</h1>
-        <p class="hero-lead">
-          Das casas independentes Sospiro, Nishane e Gisada aos fenômenos de Dubai. Conheça cada fragrância por notas, vídeos reais e consultoria antes de escolher.
-        </p>
-        <div class="hero-ctas">
-          <a href="#atelier-nicho" class="btn btn-gold">Explorar Atelier Nicho</a>
-          <a href="#catalogo" class="btn btn-outline-light" id="heroArabesBtn">Explorar Perfumaria Árabe</a>
+  <!-- Mobile Drawer -->
+  <div class="mobile-drawer" id="mobileDrawer" aria-hidden="true">
+    <a class="gold" href="nicho.html">Atelier Nicho ✦ (Experiência)</a>
+    <a href="#reels">Vídeos na Pele</a>
+    <a href="#catalogo">Catálogo Completo</a>
+    <a href="#kits">Kits Curados</a>
+    <a href="#consultor">Consultor Olfativo (30s)</a>
+    <a href="#garantia">Originalidade &amp; Envio</a>
+  </div>
+
+  <main>
+    <!-- ACT I: GLIDING STUDIO RUNWAY + OBSIDIAN COMMAND BAR -->
+    <section class="runway-hero" aria-label="Passarela de frascos em destaque">
+      <div class="runway-top-meta">
+        <button class="runway-pause" id="runwayPause" type="button" aria-label="Pausar ou retomar passarela" title="Pausar/Retomar passarela">||</button>
+        <div class="runway-live-pill">
+          <strong>Curadoria Real</strong> · Clique em qualquer frasco para abrir vídeos e notas sem sair da página
         </div>
-        <div class="hero-metrics">
+      </div>
+
+      <div class="runway-viewport">
+        <div class="runway-track" id="runwayTrack" aria-live="off">
+          <!-- Renderizado via app.js -->
+        </div>
+      </div>
+
+      <div class="runway-command-bar">
+        <div class="command-inner">
           <div>
-            <strong>100%</strong>
-            <span>Originais lacrados com NF&#8209;e</span>
+            <h1 class="command-headline">Sua presença pede <em>mais</em>.</h1>
+            <p class="command-meta">
+              <strong>10% OFF no Pix</strong> · Cartão em até <strong>6x sem juros</strong> (parcela mín. R$ 125) · Envio segurado de Curitiba com NF-e
+            </p>
           </div>
+          <div class="command-actions">
+            <a class="btn btn-gold" href="nicho.html">Entrar no Atelier Nicho ✦</a>
+            <a class="btn btn-outline-light" href="#consultor">Me ajuda a escolher (30s)</a>
+            <a class="btn btn-wine" href="#catalogo">Explorar catálogo</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT II: PORTAL IMERSIVO PARA O ATELIER NICHO (nicho.html) -->
+    <section class="nicho-portal" aria-label="Portal Atelier Nicho">
+      <div class="container">
+        <div class="nicho-portal-grid">
           <div>
-            <strong>+840</strong>
-            <span>Pedidos/mês saindo de Curitiba</span>
-          </div>
-          <div>
-            <strong>4,9 ★</strong>
-            <span><a href="#autenticidade" style="text-decoration:underline; text-underline-offset:3px;">Avaliação verificada</a></span>
-          </div>
-        </div>
-      </div>
-
-      <div class="hero-media">
-        <img src="assets/editorial/hero-nicho.jpg" alt="Frascos de alta perfumaria de nicho em travertino e veludo borgonha">
-        <div class="hero-caption">
-          <small>Destaque da Curadoria</small>
-          <p>Sospiro Vibrato, Nishane Hacivat Extrait e Gisada Ambassador com envio imediato.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Faixa de confiança -->
-  <section class="trust-strip" aria-label="Diferenciais Roma Aroma">
-    <div class="container trust-grid">
-      <div class="trust-item">
-        <div class="trust-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-        </div>
-        <div>
-          <strong>Procedência Comprovada</strong>
-          <span>Lote conferível, selo de importação e NF&#8209;e em todos os pedidos.</span>
-        </div>
-      </div>
-      <div class="trust-item">
-        <div class="trust-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 12v10H4V12"/><path d="M2 7h20v5H2z"/><path d="M12 22V7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
-        </div>
-        <div>
-          <strong>Amostra 2ml de Nicho</strong>
-          <span>Brinde de alta perfumaria em pedidos acima de R$ 499 para você testar.</span>
-        </div>
-      </div>
-      <div class="trust-item">
-        <div class="trust-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
-        </div>
-        <div>
-          <strong>Envio Blindado de Curitiba</strong>
-          <span>Embalagem anti-impacto, Sedex expresso na capital e rastreio real.</span>
-        </div>
-      </div>
-      <div class="trust-item">
-        <div class="trust-icon">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-        </div>
-        <div>
-          <strong>Consultoria Especializada</strong>
-          <span>Atendimento real no WhatsApp para escolher sem compra no escuro.</span>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Galeria Destaque: Atelier Nicho (Fundo champanhe integrado, escala qualitativa) -->
-  <section class="section nicho-gallery" id="atelier-nicho">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">Atelier Alta Perfumaria</div>
-          <h2 class="section-title">Os 5 ícones de nicho da Roma Aroma</h2>
-          <p class="section-desc">
-            Casas italianas, turcas e suíças em pronta entrega com nota fiscal e Amostra 2ml inclusa. Clique em qualquer frasco para conhecer a sensação na pele, notas e entrega.
-          </p>
-        </div>
-        <a href="#catalogo" class="btn btn-outline-light btn-sm" id="filterOnlyNichoBtn">Ver todos os Nicho →</a>
-      </div>
-
-      <div class="nicho-strip" id="nichoStrip"></div>
-    </div>
-  </section>
-
-  <!-- Vídeos Reais Shoppable (Estilo Mawwal refinado com vídeos reais da Roma Aroma) -->
-  <section class="section videos-section" id="videos">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">Veja na Pele · @romaaroma.perfumaria</div>
-          <h2 class="section-title">Resenhas reais e bastidores de envio</h2>
-          <p class="section-desc">Toque em qualquer vídeo para assistir com som, conferir como chega sua embalagem e abrir a fragrância direto na tela.</p>
-        </div>
-        <a href="https://www.instagram.com/romaaroma.perfumaria" target="_blank" rel="noopener" class="btn btn-outline btn-sm">Seguir no Instagram ↗</a>
-      </div>
-
-      <div class="videos-stage">
-        <div class="videos-track" id="videosTrack"></div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Explorar por Família Olfativa -->
-  <section class="section section-tight" id="notas">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">Navegação Sensorial</div>
-          <h2 class="section-title">Explore pela família olfativa</h2>
-          <p class="section-desc">Toque no acorde que mais combina com a sua pele para filtrar o catálogo imediatamente.</p>
-        </div>
-      </div>
-      <div class="notes-bar" id="notesBar">
-        <button class="note-card" type="button" data-family="citrico">
-          <div class="note-dot" style="background:#D9A436"></div>
-          <span class="note-title">Cítrico &amp; Fresco</span>
-          <span class="note-sub">Toranja, bergamota, gengibre e brisa marinha</span>
-        </button>
-        <button class="note-card" type="button" data-family="amadeirado">
-          <div class="note-dot" style="background:#6B4E37"></div>
-          <span class="note-title">Amadeirado &amp; Chipre</span>
-          <span class="note-sub">Abacaxi, cedro, musgo de carvalho e patchouli</span>
-        </button>
-        <button class="note-card" type="button" data-family="ambar">
-          <div class="note-dot" style="background:#9A3F20"></div>
-          <span class="note-title">Âmbar &amp; Especiado</span>
-          <span class="note-sub">Rum, incenso, cardamomo, tabaco e resinas</span>
-        </button>
-        <button class="note-card" type="button" data-family="gourmand">
-          <div class="note-dot" style="background:#B5723C"></div>
-          <span class="note-title">Baunilha &amp; Gourmand</span>
-          <span class="note-sub">Baunilha Bourbon, pralinê e canela envolvente</span>
-        </button>
-        <button class="note-card" type="button" data-family="floral">
-          <div class="note-dot" style="background:#8D1742"></div>
-          <span class="note-title">Floral &amp; Oud</span>
-          <span class="note-sub">Rosa vermelha, lichia, açafrão e almíscar</span>
-        </button>
-        <button class="note-card" type="button" data-family="all">
-          <div class="note-dot" style="background:#191517"></div>
-          <span class="note-title">Ver Todas</span>
-          <span class="note-sub">Todos os 18 frascos em pronta entrega</span>
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Kits & Duplas Curadas -->
-  <section class="section kits-section" id="kits">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">Duplas &amp; Presentes</div>
-          <h2 class="section-title">Combinações prontas para o ano inteiro</h2>
-          <p class="section-desc">Um perfume marcante para a noite e outro versátil para o dia — já com Frete Grátis e Amostra 2ml de Alta Perfumaria inclusa.</p>
-        </div>
-      </div>
-      <div class="kits-grid" id="kitsGrid"></div>
-    </div>
-  </section>
-
-  <!-- Consultor Olfativo Interativo (v2 com "Para mim / Para presentear") -->
-  <section class="section quiz-section" id="consultor">
-    <div class="container quiz-layout">
-      <div class="quiz-editorial">
-        <img src="assets/editorial/atelier-notas.jpg" alt="Ingredientes de perfumaria de nicho: bergamota, madeira de oud, resinas de âmbar e favas de baunilha">
-        <div class="quiz-editorial-bar">
-          <strong>Curadoria sem compra no escuro</strong>
-          <span>4 perguntas rápidas inspiradas nas melhores casas europeias para cruzar ocasião, clima e notas ideais.</span>
-        </div>
-      </div>
-
-      <div class="quiz-card" id="quizContainer"></div>
-    </div>
-  </section>
-
-  <!-- Catálogo Completo Interativo -->
-  <section class="section" id="catalogo">
-    <div class="container">
-      <div class="section-head">
-        <div>
-          <div class="section-kicker">Boutique Online</div>
-          <h2 class="section-title">Catálogo completo em estoque</h2>
-          <p class="section-desc">Busque por marca, perfume ou nota (ex.: "bergamota", "oud", "sospiro") e selecione até 3 frascos para comparar lado a lado.</p>
-        </div>
-      </div>
-
-      <div class="catalog-toolbar">
-        <div class="cat-tabs" id="catTabs" role="tablist">
-          <button class="cat-tab active" type="button" data-cat="all">Todos</button>
-          <button class="cat-tab" type="button" data-cat="nicho">Alta Perfumaria &amp; Nicho</button>
-          <button class="cat-tab" type="button" data-cat="assinatura">Assinatura &amp; Exclusivos</button>
-          <button class="cat-tab" type="button" data-cat="arabes">Perfumaria Árabe</button>
-        </div>
-
-        <div class="catalog-controls">
-          <div class="search-box">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-            <input type="search" id="searchInput" placeholder="Buscar marca, perfume ou nota..." aria-label="Buscar perfume">
-          </div>
-          <select id="sortSelect" class="sort-select" aria-label="Ordenar produtos">
-            <option value="featured">Mais procurados</option>
-            <option value="price-desc">Maior valor (Nicho primeiro)</option>
-            <option value="price-asc">Menor preço</option>
-            <option value="longevity">Maior fixação</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="catalog-meta">
-        <span id="catalogCount">Mostrando 18 fragrâncias</span>
-        <button type="button" class="clear-filter-btn" id="clearFiltersBtn" style="display:none">Limpar filtros</button>
-      </div>
-
-      <div class="product-grid" id="productGrid"></div>
-    </div>
-  </section>
-
-  <!-- Autenticidade & Avaliações -->
-  <section class="section authenticity-section" id="autenticidade">
-    <div class="container auth-grid">
-      <div>
-        <div class="section-kicker">Por que escolher a Roma Aroma</div>
-        <h2 class="section-title">Segurança total do clique à abertura da caixa</h2>
-        <p class="section-desc">Comprar alta perfumaria pela internet exige transparência absoluta sobre procedência, embalagem e acompanhamento.</p>
-
-        <div class="auth-list">
-          <div class="auth-point">
-            <div class="auth-num">1</div>
-            <div>
-              <strong>Frascos 100% originais, lacrados e com NF&#8209;e</strong>
-              <p>Código de lote conferível em cada caixa e garantia formal de procedência em toda a curadoria.</p>
+            <span class="kicker">Experiência Dedicada · Alta Perfumaria</span>
+            <h2 class="display-h2">Atelier Nicho: um espaço à parte para frascos raros.</h2>
+            <p class="portal-lead">
+              Casas independentes da Itália, Turquia, Suíça e França separadas dos best-sellers do dia a dia — com vídeos reais na pele, pirâmide detalhada e amostra 2ml inclusa para testar antes de romper o lacre.
+            </p>
+            <div class="portal-houses">
+              <span>Sospiro · Turim</span>
+              <span>Nishane · Istambul</span>
+              <span>Gisada · Zurique</span>
+              <span>Montblanc Privée</span>
+              <span>Amouroud · NY</span>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:12px;">
+              <a class="btn btn-gold" href="nicho.html">Entrar na Experiência Atelier Nicho →</a>
+              <button class="btn btn-outline-light" type="button" data-open-pdp="sospiro-vibrato">Ver Sospiro Vibrato agora</button>
             </div>
           </div>
-          <div class="auth-point">
-            <div class="auth-num">2</div>
-            <div>
-              <strong>Amostras de nicho para evoluir sua coleção</strong>
-              <p>Em pedidos acima de R$ 499 enviamos amostra 2ml de alta perfumaria para você testar na pele antes do próximo frasco.</p>
-            </div>
-          </div>
-          <div class="auth-point">
-            <div class="auth-num">3</div>
-            <div>
-              <strong>Embalagem blindada saindo de Curitiba-PR</strong>
-              <p>Proteção dupla anti-impacto, Sedex expresso na capital e troca garantida em caso de avaria no transporte.</p>
+
+          <div class="portal-stage">
+            <a class="portal-photo-card" href="nicho.html" aria-label="Explorar Atelier Nicho">
+              <img src="assets/editorial/hero-nicho.jpg" alt="Editorial de Alta Perfumaria Roma Aroma">
+            </a>
+            <div class="portal-reel-card" data-play-video="assets/reels/sospiro-vibrato-1.mp4" data-video-title="Sospiro Vibrato — &quot;Ele é o melhor&quot;" data-video-product="sospiro-vibrato" role="button" tabindex="0" aria-label="Abrir vídeo com som: Sospiro Vibrato">
+              <video autoplay muted loop playsinline preload="metadata" poster="assets/reels/sospiro-vibrato-1.jpg" data-autoplay="true">
+                <source src="assets/reels/sospiro-vibrato-1.mp4" type="video/mp4">
+              </video>
+              <div class="portal-reel-label">
+                <span><strong>Sospiro Vibrato</strong><br>Toque para som</span>
+                <span>🔊</span>
+              </div>
             </div>
           </div>
         </div>
       </div>
+    </section>
 
-      <div>
-        <div class="section-kicker">Quem já comprou</div>
-        <h3 class="section-title" style="font-size:32px; margin-bottom:20px;">Avaliações verificadas</h3>
-        <div class="reviews-grid">
-          <article class="review-card">
-            <div class="review-stars">★★★★★</div>
-            <p>"Estava em dúvida entre o Sospiro Vibrato e o Nishane Hacivat. A consultoria no WhatsApp explicou exatamente a diferença no calor e chegou em 2 dias, super bem embalado e com nota fiscal."</p>
-            <div class="review-author"><strong>Rafael M. · São Paulo, SP</strong><span>Sospiro Vibrato 100ml</span></div>
-          </article>
-          <article class="review-card">
-            <div class="review-stars">★★★★★</div>
-            <p>"Comprei o Gisada Ambassador no Pix com 10% de desconto e ainda recebi amostra de nicho para testar. Cheiro absurdo, fixação excelente e zero dor de cabeça."</p>
-            <div class="review-author"><strong>Lucas A. · Curitiba, PR</strong><span>Gisada Ambassador 100ml</span></div>
-          </article>
-          <article class="review-card">
-            <div class="review-stars">★★★★★</div>
-            <p>"LPDO Hash Intense e Rayhaan Aquatica são meus dois favoritos da vida. Já é minha quarta compra na Roma Aroma — confiança total na procedência."</p>
-            <div class="review-author"><strong>Gustavo P. · Florianópolis, SC</strong><span>LPDO Hash Intense 100ml</span></div>
-          </article>
+    <!-- ACT III: REELS REAIS EM AUTOPLAY (@romaaroma.perfumaria) -->
+    <section class="section section-ivory" id="reels">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="kicker wine">@romaaroma.perfumaria · Reels Reais em Autoplay</span>
+            <h2 class="section-title">Veja o frasco e a experiência na pele</h2>
+            <p class="section-desc">
+              Vídeos reais gravados pela equipe Roma Aroma — cada vídeo vinculado ao seu perfume exato. Toque em qualquer vídeo para assistir com som ou abrir a ficha do perfume.
+            </p>
+          </div>
+          <a class="btn btn-outline-dark btn-sm" href="nicho.html">Ver capítulos de Nicho →</a>
+        </div>
+
+        <div class="reels-scroller" id="reelsScroller">
+          <!-- Renderizado via app.js -->
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <!-- Lista VIP discreta (substitui popup de roleta sem baratear a marca) -->
-  <section class="vip-band" aria-label="Lista VIP de reposições">
-    <div class="container vip-inner">
-      <div>
-        <div class="section-kicker" style="margin-bottom:4px;">Lista Privada de Reposições</div>
-        <h3 style="font-family:var(--font-serif); font-size:28px; margin:0 0 4px;">Seja avisado quando chegarem lotes novos de Nicho</h3>
-        <p style="margin:0; font-size:13.5px; color:var(--ink-muted);">Receba alertas de reposição (Sospiro, Nishane, LPDO) e o cupom <strong>ROMA5</strong> na primeira compra.</p>
+    <!-- ACT IV: CATÁLOGO EDITORIAL CLEAN -->
+    <section class="section section-light" id="catalogo">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="kicker wine">Catálogo Oficial · 100% Originais Lacrados</span>
+            <h2 class="section-title">Escolha por categoria ou família olfativa</h2>
+            <p class="section-desc">
+              Cada card mostra quantos vídeos reais aquele perfume possui. Clique no frasco para abrir os vídeos específicos, pirâmide olfativa e simulação de frete.
+            </p>
+          </div>
+          <span id="catalogCounter" style="font-family:var(--font-mono); font-size:12px; color:var(--ink-muted);">18 fragrâncias</span>
+        </div>
+
+        <div class="catalog-toolbar">
+          <div class="cat-tabs" role="tablist" aria-label="Categorias do catálogo">
+            <button class="cat-tab active" type="button" data-cat="all">Todos (18)</button>
+            <button class="cat-tab" type="button" data-cat="nicho">Alta Perfumaria &amp; Nicho (8)</button>
+            <button class="cat-tab" type="button" data-cat="assinatura">Assinatura &amp; Exclusivos (5)</button>
+            <button class="cat-tab" type="button" data-cat="arabes">Perfumaria Árabe (5)</button>
+          </div>
+
+          <div class="catalog-controls">
+            <div class="search-box">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input id="catalogSearch" type="search" placeholder="Buscar marca, perfume ou nota (ex: baunilha, Sospiro)...">
+            </div>
+            <select class="sort-select" id="catalogSort" aria-label="Ordenar perfumes">
+              <option value="featured">Mais vendidos</option>
+              <option value="price-desc">Maior valor (Nicho primeiro)</option>
+              <option value="price-asc">Menor preço</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="family-pills" aria-label="Filtrar por família olfativa">
+          <button class="fam-pill active" type="button" data-family="all">Todas as famílias</button>
+          <button class="fam-pill" type="button" data-family="citrico">Cítrico &amp; Fresco</button>
+          <button class="fam-pill" type="button" data-family="amadeirado">Amadeirado &amp; Chipre</button>
+          <button class="fam-pill" type="button" data-family="ambar">Âmbar &amp; Especiado</button>
+          <button class="fam-pill" type="button" data-family="floral">Floral &amp; Oud</button>
+          <button class="fam-pill" type="button" data-family="gourmand">Baunilha &amp; Gourmand</button>
+        </div>
+
+        <div class="product-grid" id="productGrid">
+          <!-- Renderizado via app.js -->
+        </div>
       </div>
-      <form class="vip-form" id="vipForm">
-        <input type="text" id="vipInput" placeholder="Seu WhatsApp ou e-mail" required aria-label="Seu WhatsApp ou e-mail">
-        <button type="submit" class="btn btn-primary">Entrar na lista</button>
-      </form>
-    </div>
-  </section>
+    </section>
 
-  <!-- Rodapé -->
+    <!-- KITS CURADOS -->
+    <section class="section section-ivory" id="kits">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="kicker wine">Combinações Inteligentes · Dia &amp; Noite</span>
+            <h2 class="section-title">Kits curados para girar o ano inteiro</h2>
+            <p class="section-desc">
+              Duplas escolhidas pela curadoria Roma Aroma para cobrir calor, trabalho e eventos noturnos — com Frete Grátis e Amostra 2ml inclusa.
+            </p>
+          </div>
+        </div>
+
+        <div class="kits-grid" id="kitsGrid">
+          <!-- Renderizado via app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- CONSULTOR OLFATIVO 30S -->
+    <section class="section section-light" id="consultor">
+      <div class="container">
+        <div class="quiz-layout">
+          <div class="quiz-editorial">
+            <img src="assets/editorial/atelier-notas.jpg" alt="Ingredientes de perfumaria de nicho: bergamota, baunilha, âmbar e especiarias">
+            <div class="quiz-editorial-bar">
+              <strong>Consultor Olfativo em 30 segundos</strong>
+              <span>4 perguntas diretas para encontrar 3 frascos que combinam com o seu uso, clima e orçamento — sem chute no escuro.</span>
+            </div>
+          </div>
+
+          <div class="quiz-card" id="quizContainer">
+            <!-- Renderizado via app.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ORIGINALIDADE, PROVA DE ENTREGA E GARANTIA -->
+    <section class="section section-dark" id="garantia">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <span class="kicker">Compra Segura · Sem Susto no Blind Buy</span>
+            <h2 class="section-title">Por que colecionadores compram na Roma Aroma</h2>
+            <p class="section-desc">
+              Operação real em Curitiba (PR), estoque conferido lote a lote e suporte humano antes e depois da entrega.
+            </p>
+          </div>
+          <button class="btn btn-outline-light btn-sm" type="button" data-play-video="assets/videos/unboxing-envio.mp4" data-video-title="Como embalamos e enviamos sua encomenda" data-video-product="sospiro-vibrato">Ver vídeo real da embalagem ▶</button>
+        </div>
+
+        <div class="trust-grid">
+          <div class="trust-card">
+            <div class="trust-num">01 · PROCEDÊNCIA</div>
+            <h3>100% Original com NF-e</h3>
+            <p>Todos os frascos seguem lacrados de fábrica, com código de lote verificável e nota fiscal eletrônica em seu nome.</p>
+          </div>
+          <div class="trust-card">
+            <div class="trust-num">02 · NICHO SEM MEDO</div>
+            <h3>Amostra 2ml na linha Nicho</h3>
+            <p>Nos perfumes acima de R$ 800, enviamos amostra 2ml do mesmo perfume: teste na pele antes de abrir o frasco lacrado.</p>
+          </div>
+          <div class="trust-card">
+            <div class="trust-num">03 · LOGÍSTICA</div>
+            <h3>Envio Segurado de Curitiba</h3>
+            <p>Embalagem reforçada contra impacto e seguro total da saída até a assinatura na sua porta, para todo o Brasil.</p>
+          </div>
+          <div class="trust-card">
+            <div class="trust-num">04 · PAGAMENTO</div>
+            <h3>10% OFF no Pix ou 6x s/ juros</h3>
+            <p>Desconto real de 10% à vista no Pix ou parcelamento transparente no cartão em até 6x sem juros (mínimo R$ 125 por parcela).</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LISTA VIP DE REPOSIÇÃO -->
+    <section class="section section-light">
+      <div class="container">
+        <div class="vip-banner">
+          <div>
+            <span class="kicker">Lista Prioritária · Lotes Limitados</span>
+            <h2 class="section-title" style="color:#FAF7F2; margin-bottom:8px;">Avise primeiro quando chegar reposição rara</h2>
+            <p style="color:var(--ink-light-muted); font-size:14.5px;">
+              Sospiro, Nishane, Gisada e lançamentos árabes chegam em lotes pequenos. Cadastre seu WhatsApp ou e-mail para receber acesso antes de abrir para o público geral.
+            </p>
+          </div>
+          <form class="vip-form" id="vipForm">
+            <input type="text" id="vipContact" placeholder="Seu WhatsApp ou e-mail..." required aria-label="WhatsApp ou e-mail">
+            <button class="btn btn-gold" type="submit">Quero acesso VIP</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FOOTER -->
   <footer class="footer">
     <div class="container">
       <div class="footer-grid">
         <div>
-          <a href="#" class="brand" style="margin-bottom:14px;">
-            <img src="assets/emblema-roma.png" alt="Roma Aroma" class="brand-emblem">
-            <span class="brand-wordmark">
-              <span class="brand-name"><span style="color:#FAF7F2">ROMA</span> <span class="aroma">AROMA</span></span>
-              <span class="brand-sub" style="color:#BEB5B9">Perfumaria</span>
-            </span>
-          </a>
-          <p>Curadoria independente de alta perfumaria de nicho, perfumes árabes e importados originais. Envio segurado de Curitiba-PR para todo o Brasil.</p>
+          <div class="header-brand" style="margin-bottom:14px;">
+            <img src="assets/emblema-roma.png" alt="Roma Aroma">
+            <span class="header-brand-text"><span class="roma">Roma</span> <span class="aroma">Aroma</span></span>
+          </div>
+          <p>Curadoria brasileira de Alta Perfumaria de Nicho, Exclusivos e Best-Sellers Árabes 100% originais. Sede em Curitiba · PR.</p>
         </div>
-
         <div>
-          <h4>Coleções</h4>
+          <h4>Navegação</h4>
           <ul>
-            <li><a href="#atelier-nicho">Alta Perfumaria &amp; Nicho</a></li>
-            <li><a href="#catalogo" data-footer-cat="assinatura">Assinatura &amp; Exclusivos</a></li>
-            <li><a href="#catalogo" data-footer-cat="arabes">Perfumaria Árabe</a></li>
-            <li><a href="#kits">Kits &amp; Duplas Curadas</a></li>
+            <li><a href="nicho.html">Atelier Nicho ✦ (Experiência)</a></li>
+            <li><a href="#reels">Vídeos Reais na Pele</a></li>
+            <li><a href="#catalogo">Catálogo Completo</a></li>
+            <li><a href="#kits">Kits Dia &amp; Noite</a></li>
+            <li><a href="#consultor">Consultor Olfativo</a></li>
           </ul>
         </div>
-
         <div>
-          <h4>Condições</h4>
+          <h4>Condições Oficiais</h4>
           <ul>
-            <li>10% OFF automático no Pix</li>
-            <li>Até 6x sem juros (parcela mín. R$ 125)</li>
-            <li>Frete Grátis acima de R$ 399</li>
-            <li>Amostra 2ml de Nicho acima de R$ 499</li>
+            <li>10% OFF no pagamento via Pix</li>
+            <li>Cartão em até 6x sem juros (mín. R$ 125/parcela)</li>
+            <li>Frete grátis acima de R$ 499</li>
+            <li>Nota Fiscal e Envio Segurado</li>
           </ul>
         </div>
-
         <div>
           <h4>Atendimento</h4>
           <ul>
             <li><a href="https://wa.me/5541991444177" target="_blank" rel="noopener">WhatsApp: (41) 99144-4177</a></li>
-            <li><a href="mailto:contato@romaaroma.com.br">contato@romaaroma.com.br</a></li>
-            <li><a href="https://www.instagram.com/romaaroma.perfumaria" target="_blank" rel="noopener">Instagram: @romaaroma.perfumaria</a></li>
-            <li>Curitiba — Paraná</li>
+            <li><a href="https://instagram.com/romaaroma.perfumaria" target="_blank" rel="noopener">Instagram: @romaaroma.perfumaria</a></li>
+            <li>Seg a Sex · 09h às 18h (Brasília)</li>
           </ul>
         </div>
       </div>
-
       <div class="footer-bottom">
-        <span>© 2026 Roma Aroma Perfumaria. Todos os direitos reservados.</span>
-        <span>Protótipo interativo do novo e-commerce · Catálogo, preços e vídeos reais</span>
+        <span>© 2026 Roma Aroma Perfumaria — Conceito Flagship Digital</span>
+        <span>Cupom de demonstração na sacola: <strong>ROMA5</strong> (5% extra)</span>
       </div>
     </div>
   </footer>
 
-  <!-- Dock Flutuante de Comparação -->
-  <div class="compare-dock" id="compareDock" role="region" aria-label="Comparador de perfumes">
-    <span><strong id="compareDockCount">0</strong> selecionados para comparar</span>
-    <button type="button" class="btn btn-gold btn-sm" id="openCompareDockBtn">Comparar agora</button>
-    <button type="button" class="btn btn-outline-light btn-sm" id="clearCompareBtn">Limpar</button>
+  <!-- COMPARE DOCK -->
+  <div class="compare-dock" id="compareDock" aria-live="polite">
+    <span id="compareDockText">0 perfumes selecionados</span>
+    <button class="btn btn-gold btn-sm" id="openCompareDock" type="button">Comparar lado a lado</button>
+    <button class="hdr-btn" id="clearCompareDock" type="button">Limpar</button>
   </div>
 
-  <!-- Backdrop compartilhado -->
+  <!-- SHARED BACKDROP -->
   <div class="backdrop" id="backdrop"></div>
 
-  <!-- Modal de Produto (PDP Interativa v2) -->
-  <div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-labelledby="pdpTitle">
-    <button class="modal-close" id="closeProductModal" type="button" aria-label="Fechar detalhes">✕</button>
-    <div class="pdp-grid" id="pdpContent"></div>
+  <!-- PRODUCT DETAIL MODAL (PDP com Vídeos Reais Específicos do Produto em Autoplay) -->
+  <div class="product-modal" id="productModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <button class="modal-close" id="closeProductModal" type="button" aria-label="Fechar janela">✕</button>
+    <div id="productModalBody"></div>
   </div>
 
-  <!-- Modal Player de Vídeo (9:16 com som e produto shoppable) -->
-  <div class="video-modal" id="videoModal" role="dialog" aria-modal="true" aria-labelledby="videoModalTitle">
+  <!-- COMPARE MODAL -->
+  <div class="product-modal" id="compareModal" role="dialog" aria-modal="true" aria-hidden="true">
+    <button class="modal-close" id="closeCompareModal" type="button" aria-label="Fechar comparador">✕</button>
+    <div id="compareModalBody"></div>
+  </div>
+
+  <!-- VIDEO PLAYER MODAL (9:16 com som + barra clicável do perfume) -->
+  <div class="video-modal" id="videoModal" role="dialog" aria-modal="true" aria-hidden="true">
     <div class="video-modal-head">
-      <div>
-        <div id="videoModalTitle" style="font-weight:600; font-size:14px;">Vídeo Roma Aroma</div>
-        <div id="videoModalSub" style="font-size:11.5px; color:#BEB5B9;">@romaaroma.perfumaria</div>
-      </div>
-      <button type="button" class="icon-btn" id="closeVideoModal" style="color:#FAF7F2;" aria-label="Fechar vídeo">✕</button>
+      <strong id="videoModalTitle" style="font-size:13.5px;">Vídeo Real Roma Aroma</strong>
+      <button class="hdr-btn" id="closeVideoModal" type="button" aria-label="Fechar vídeo">✕ Fechar</button>
     </div>
-    <video id="videoModalPlayer" class="video-modal-player" controls playsinline></video>
+    <video class="video-modal-player" id="videoModalPlayer" controls playsinline></video>
     <div class="video-modal-foot" id="videoModalFoot"></div>
   </div>
 
-  <!-- Modal Comparador Lado a Lado -->
-  <div class="product-modal" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="compareTitle">
-    <button class="modal-close" id="closeCompareModal" type="button" aria-label="Fechar comparador">✕</button>
-    <div style="padding: 26px 28px 0;">
-      <div class="section-kicker">Comparador Olfativo</div>
-      <h2 id="compareTitle" class="section-title" style="font-size:32px;">Compare lado a lado antes de decidir</h2>
-    </div>
-    <div class="compare-table-wrap" id="compareTableWrap"></div>
-  </div>
-
-  <!-- Gaveta de Sacola v2 -->
-  <aside class="cart-drawer" id="cartDrawer" aria-label="Sacola de compras">
+  <!-- CART DRAWER (Matemática Transparente + Upsell Coerente) -->
+  <aside class="cart-drawer" id="cartDrawer" aria-label="Sua sacola" aria-hidden="true">
     <div class="cart-head">
       <h3>Sua Sacola</h3>
-      <button type="button" class="icon-btn" id="closeCartBtn" aria-label="Fechar sacola">✕</button>
+      <button class="hdr-btn" style="color:var(--ink); border-color:var(--line);" id="closeCartBtn" type="button">✕ Fechar</button>
     </div>
-
-    <div class="free-ship-bar" id="freeShipBar">
-      <div id="freeShipText">Faltam <strong>R$ 399,00</strong> para Frete Grátis</div>
-      <div class="free-ship-track" id="freeShipTrack"><div class="free-ship-fill" id="freeShipFill"></div></div>
-    </div>
-
+    <div class="free-ship-bar" id="freeShipBar"></div>
     <div class="cart-items" id="cartItems"></div>
-
-    <div class="cart-upsell" id="cartUpsell" style="display:none;"></div>
-
-    <div class="cart-foot">
-      <div class="coupon-row">
-        <input type="text" id="couponInput" placeholder="Cupom (NICHO ou ROMA5)">
-        <button type="button" class="btn btn-soft btn-sm" id="applyCouponBtn">Aplicar</button>
-      </div>
-      <div id="couponMsg" style="font-size:12px; color:var(--green); margin-bottom:8px; min-height:16px;"></div>
-
-      <div class="cart-summary-line">
-        <span>Subtotal</span>
-        <span id="cartSubtotalVal">R$ 0,00</span>
-      </div>
-      <div class="cart-summary-line" id="cartDiscountRow" style="display:none; color:var(--green);">
-        <span id="cartDiscountLabel">Desconto cupom</span>
-        <strong id="cartDiscountVal">- R$ 0,00</strong>
-      </div>
-      <div class="cart-summary-line card-total">
-        <span>Total no cartão</span>
-        <span id="cartCardTotal">R$ 0,00</span>
-      </div>
-      <div class="cart-summary-line" style="font-size:12px; color:var(--ink-muted);">
-        <span>Parcelamento</span>
-        <span id="cartInstallmentInfo">—</span>
-      </div>
-      <div class="cart-summary-line pix">
-        <span>Total no Pix (10% OFF)</span>
-        <span id="cartPixTotal">R$ 0,00</span>
-      </div>
-
-      <button type="button" class="btn btn-primary" id="checkoutBtn" style="width:100%; margin-top:12px;">
-        Finalizar pedido pelo WhatsApp
-      </button>
-    </div>
+    <div class="cart-upsell" id="cartUpsell"></div>
+    <div class="cart-foot" id="cartFoot"></div>
   </aside>
 
+  <!-- TOP TOAST -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="data/catalog.js"></script>
