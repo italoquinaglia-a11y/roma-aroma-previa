@@ -632,7 +632,7 @@
           <div class="chapter-price-bar">
             <div>
               <div class="chapter-price-pix">${brl(pixPrice(p.price))} <small>no Pix (-10%)</small></div>
-              <div class="chapter-price-card">No cartão: <strong style="color:#FAF7F2;">${brl(p.price)}</strong> em até ${formatInstallmentText(p.price)}</div>
+              <div class="chapter-price-card">No cartão: <strong style="color:#FAF7F2;">${brl(p.price)}</strong>${calcInstallments(p.price).count > 1 ? ` em até ${formatInstallmentText(p.price)}` : " à vista"}</div>
             </div>
             <div class="chapter-actions">
               <button class="btn btn-gold" type="button" data-add-cart="${p.id}">Adicionar à sacola</button>
@@ -746,7 +746,7 @@
               <span class="pdp-pix-big">${brl(pix)}</span>
               <span class="pdp-savings">10% OFF no Pix (economize ${brl(saving)})</span>
             </div>
-            <div class="pdp-installments">No cartão: <strong>${brl(p.price)}</strong> em até <strong>${formatInstallmentText(p.price)}</strong></div>
+            <div class="pdp-installments">No cartão: <strong>${brl(p.price)}</strong>${calcInstallments(p.price).count > 1 ? ` em até <strong>${formatInstallmentText(p.price)}</strong>` : " à vista"}</div>
           </div>
 
           <div class="pdp-cta-stack">
